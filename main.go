@@ -63,12 +63,10 @@ func assetURL(name string) string {
 }
 
 func loadPages() map[string]*template.Template {
-	assets := map[string]string{}
-	for _, name := range []string{"style.css", "favicon.svg"} {
-		assets[name] = assetURL(name)
-	}
+	assets := staticAssets()
 	funcs := template.FuncMap{
-		"asset": func(name string) string { return assets[name] },
+		"asset":   func(name string) string { return assets[name] },
+		"picture": pictureFunc(assets),
 		"pct": func(a, b int) int {
 			if b == 0 {
 				return 0
