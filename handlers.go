@@ -47,6 +47,7 @@ func (a *App) render(w http.ResponseWriter, r *http.Request, page string, data m
 	if data == nil {
 		data = map[string]any{}
 	}
+	data["Page"] = page
 	data["User"] = userFrom(r)
 	if data["User"] == (*User)(nil) {
 		data["User"] = a.currentUser(r)
