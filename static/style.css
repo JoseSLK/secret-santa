@@ -159,6 +159,8 @@ input[type="date"] { min-height: 3rem; }
   background: var(--paper-dark); color: var(--ink-soft); font: 400 .95rem var(--font-display); text-transform: uppercase; text-decoration: none;
 }
 .tabs a:hover { color: var(--red); }
+@media (max-width: 400px) { .tabs a { padding-inline: .8rem; font-size: .85rem; } }
+.tabs a { white-space: nowrap; }
 .tabs a[aria-selected="true"] { background: var(--paper-light); color: var(--red); padding-bottom: .75rem; }
 
 /* Card: crema, borde navy, sombra dura. */
@@ -283,3 +285,127 @@ progress::-moz-progress-bar { background: var(--pine); }
 .pill:has(input:checked) { background: var(--red); color: var(--paper); font-weight: 700; box-shadow: var(--shadow-sm); }
 .save-bar { position: sticky; bottom: 1rem; z-index: 5; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; padding: .7rem .7rem .7rem 1.2rem; background: var(--paper-light); border: 2px solid var(--navy); border-radius: var(--radius); box-shadow: var(--shadow); }
 form + .muted, form + p { margin-top: 1.1rem; }
+
+/* ============================================================
+   7. Login / Registro
+   Móvil (<1024px): escena arriba (42dvh) + hoja crema que la solapa.
+   Desktop (>=1024px): split 50/50, escena enmarcada como afiche.
+   ============================================================ */
+.auth { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+
+.scene { position: relative; height: 42vh; height: 42dvh; min-height: 240px; flex: none; }
+.scene-frame { position: absolute; inset: 0; overflow: hidden; background: var(--sky); }
+.scene-bg { position: absolute; inset: 0; }
+.scene-bg img { width: 100%; height: 100%; object-fit: cover; object-position: center top; transform-origin: 80% 0; animation: bg-zoom 40s ease-in-out infinite alternate; }
+@keyframes bg-zoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+/* Nieve: dos capas teseladas que caen a distinta velocidad (parallax). Solo transform. */
+.snow { position: absolute; left: 0; right: 0; top: -300px; bottom: 0; pointer-events: none; background-repeat: repeat; will-change: transform; }
+.snow-far { background-image: var(--snow-b); background-size: 180px 180px; animation: snow-far 9s linear infinite; }
+.snow-near { background-image: var(--snow-a); background-size: 300px 300px; animation: snow-near 7s linear infinite; }
+@keyframes snow-far { to { transform: translate3d(0, 180px, 0); } }
+@keyframes snow-near { to { transform: translate3d(0, 300px, 0); } }
+.no-snow .snow { display: none; }
+
+/* CatHero: dos imágenes con el mismo recorte apiladas; solo cambia la opacidad. */
+.cat {
+  --cat-w: min(72vw, calc((42dvh - 4rem) * .924));
+  position: absolute; left: 0; right: 0; bottom: 3.25rem; margin: 0 auto;
+  width: var(--cat-w); aspect-ratio: 400 / 433;
+  transform-origin: 50% 90%; animation: sway 3.5s ease-in-out infinite;
+}
+.cat-shake, .cat-shake > picture { position: absolute; inset: 0; }
+.cat-shake > picture img { width: 100%; height: 100%; }
+/* El dibujo de ojos cerrados está ~12px (de 2688) más a la derecha: 12/1293 del recorte = 0.93% (= -0.45% del lienzo original). */
+.cat-closed { opacity: 0; transform: translateX(-.93%); transition: opacity 80ms linear; }
+/* Sin JS: parpadeo CSS con ritmo irregular (dos parpadeos en un ciclo de 8.6s). Con JS lo reemplaza app.js. */
+.cat-closed { animation: blink 8.6s linear infinite 2s; }
+@keyframes blink { 0%, 44%, 45.6%, 88%, 89.6%, 100% { opacity: 0; } 44.4%, 45.2%, 88.4%, 89.2% { opacity: 1; } }
+.js .cat-closed { animation: none; }
+.cat.blink .cat-closed,
+.auth:has(input[name="password"]:focus) .cat-closed,
+.auth.is-loading .cat-closed { opacity: 1; animation: none; }
+.auth.is-loading .cat { animation-duration: 7s; }
+.auth.has-error .cat-shake, .cat-shake.shake { animation: shake 300ms ease-out 1; }
+@keyframes sway { 0%, 100% { transform: rotate(-2deg) translateY(-6px); } 50% { transform: rotate(2deg) translateY(6px); } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+/* Trineo detrás del gato: solo aparece en la transición de éxito. */
+.cat-sled { position: absolute; width: 105%; left: 22%; bottom: -14%; opacity: 0; z-index: -1; }
+
+.celebrate { display: none; }
+
+/* Hoja del formulario */
+.panel { position: relative; z-index: 2; flex: 1; margin-top: -2.5rem; background: var(--paper); clip-path: var(--edge-top); }
+.panel-inner { container-type: inline-size; display: flex; flex-direction: column; width: 100%; max-width: 30rem; min-height: 100%; margin: 0 auto; padding: 2.75rem 1.25rem 1.5rem; }
+.brand { margin: 0 0 .25rem; font-size: clamp(3rem, 15.5cqi, 7rem); line-height: .9; }
+.brand span { display: block; }
+.tagline { margin: 0 0 1.5rem; font: 600 clamp(1.6rem, 7cqi, 2.1rem)/1 var(--font-hand); color: var(--navy); transform: rotate(-1.5deg); transform-origin: left; }
+.invite-chip { align-self: flex-start; margin: 0 0 1.25rem; background: var(--glow); font-weight: 700; transform: rotate(-1deg); }
+.invite-chip svg { flex: none; }
+.auth-card { margin-bottom: 1.25rem; padding: 1.4rem 1.25rem; border-top-left-radius: 0; }
+.auth-banner:empty { display: none; }
+.switch { margin: 1.25rem 0 0; text-align: center; font-size: .95rem; }
+.switch a { font-weight: 700; }
+.panel-tree { align-self: flex-end; width: 96px; margin-top: auto; margin-right: -.5rem; pointer-events: none; }
+
+/* Cortina para la transición de éxito */
+.curtain { position: fixed; inset: 0; z-index: 60; background: var(--paper); opacity: 0; pointer-events: none; transition: opacity 400ms ease-out 200ms; }
+
+/* Éxito (app.js añade .is-leaving): el trineo con el gato acelera y sale por abajo. */
+.auth.is-leaving .cat { animation: none; transform: translateY(85vh) scale(1.25) rotate(4deg); transition: transform 600ms cubic-bezier(.55, 0, .9, .4); }
+.auth.is-leaving .cat-sled { opacity: 1; transition: opacity 120ms; }
+.auth.is-leaving .cat-closed { opacity: 0; }
+.auth.is-leaving .celebrate { transform: translateY(85vh) scale(1.2); transition: transform 600ms cubic-bezier(.55, 0, .9, .4); }
+.auth.is-leaving .curtain { opacity: 1; }
+
+@media (min-width: 1024px) {
+  .auth { display: grid; grid-template-columns: 1fr 1fr; }
+  .scene { position: sticky; top: 0; height: 100vh; height: 100dvh; padding: 24px; background: var(--paper); }
+  .scene-frame { inset: 24px; clip-path: var(--edge-poster); }
+  .cat { --cat-w: min(30vw, 62vh); bottom: 9%; }
+  .panel { margin: 0; clip-path: none; }
+  .panel-inner { justify-content: center; max-width: 34rem; padding: 3.5rem 2.5rem 1.5rem; }
+  .panel-tree { width: 160px; margin-top: 1rem; }
+
+  /* Registro: el gato con chispita y el muñeco celebran en la escena. */
+  .is-register .cat { opacity: 0; }
+  .is-register .celebrate { position: absolute; left: 0; right: 0; bottom: 7%; display: flex; align-items: flex-end; justify-content: center; gap: 1vw; animation: fade-in 300ms ease-out both; }
+  .celebrate-cat { width: min(17vw, 34vh); animation: sway 3.5s ease-in-out infinite; transform-origin: 50% 95%; }
+  .celebrate-snowman { width: min(13vw, 27vh); }
+}
+@keyframes fade-in { from { opacity: 0; } }
+
+/* ============================================================
+   8. Splash (primera visita de la sesión, ~1.4s)
+   ============================================================ */
+.splash { position: fixed; inset: 0; z-index: 80; overflow: hidden; display: grid; place-items: center; background: var(--paper); cursor: pointer;
+  animation: splash-out 400ms ease-out 1.4s forwards; }
+.splash-bg { position: absolute; inset: 0; }
+.splash-bg img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.splash-logo { position: relative; z-index: 1; margin: 0; text-align: center; font: 400 clamp(3rem, 13vw, 8rem)/.88 var(--font-display); text-transform: uppercase; letter-spacing: -.01em; color: var(--red);
+  opacity: 0; transform: scale(.92); animation: logo-in 500ms var(--ease) .45s forwards; }
+.splash-logo span { display: block; }
+.rider { position: absolute; z-index: 2; left: 0; top: 0; width: min(44vw, 420px); aspect-ratio: 400 / 274;
+  animation: ride 1.4s cubic-bezier(.45, .05, .55, .95) forwards; }
+.rider picture { position: absolute; }
+.rider-sled { inset: 0; }
+.rider-cat { width: 72%; left: -6%; bottom: 18%; }
+@keyframes ride { from { transform: translate(-60%, -60%) rotate(8deg); } to { transform: translate(calc(100vw + 20%), calc(100vh + 20%)) rotate(14deg); } }
+@keyframes logo-in { to { opacity: 1; transform: scale(1); } }
+@keyframes splash-out { to { opacity: 0; visibility: hidden; } }
+.splash.is-done { display: none; }
+
+/* ============================================================
+   9. Movimiento reducido: sin balanceo, parpadeo, nieve, zoom ni trineo.
+   (Al final del archivo para ganar a las reglas anteriores.)
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 0s !important; scroll-behavior: auto !important; }
+  .snow, .splash { display: none !important; }
+  .cat-closed { opacity: 0 !important; }
+  .auth.is-leaving .cat, .auth.is-leaving .celebrate { transform: none; }
+  .auth.is-leaving .cat-sled { opacity: 0; }
+  .curtain { transition: opacity 200ms ease-out !important; transition-delay: 0s !important; }
+}
+@media (prefers-reduced-data: reduce) { .snow { display: none; } }

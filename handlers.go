@@ -89,36 +89,44 @@ func homeFor(u *User) string {
 
 // ---------- public ----------
 
-// home is the Familia D'Lexus panel for logged-in users; visitors get the
-// landing page with a wall of characters (name on hover, no stores).
+// home is the Familia D'Lexus panel for logged-in users; visitors land on
+// the login screen (the app's entry point).
 func (a *App) home(w http.ResponseWriter, r *http.Request) {
 	if u := a.currentUser(r); u != nil {
 		a.familyPage(w, r.WithContext(context.WithValue(r.Context(), ctxKey{}, u)))
 		return
 	}
-	rows, err := a.db.Query(`SELECT name, avatar FROM users WHERE role IN ('admin','player') ORDER BY random() LIMIT 24`)
-	if err != nil {
-		serverError(w, err)
-		return
+	a.render(w, r, "login", map[string]any{"Splash": a.firstVisit(w, r)})
+}
+
+// firstVisit reports whether the entry splash should play: once per browser
+// session, tracked with a session cookie.
+func (a *App) firstVisit(w http.ResponseWriter, r *http.Request) bool {
+	if _, err := r.Cookie("splash"); err == nil {
+		return false
 	}
-	defer rows.Close()
-	var avatars []Member
-	for rows.Next() {
-		var m Member
-		if err := rows.Scan(&m.Name, &m.Avatar); err != nil {
-			serverError(w, err)
-			return
-		}
-		m.Avatar = parseAvatar(m.Avatar).Code()
-		avatars = append(avatars, m)
+	http.SetCookie(w, &http.Cookie{Name: "splash", Value: "1", Path: "/", HttpOnly: true, Secure: a.secureCookies, SameSite: http.SameSiteLaxMode})
+	return true
+}
+
+// inviteStore returns only the name of the store behind an invite code, or ""
+// when the code is unknown, so the register screen can greet the invitee.
+func (a *App) inviteStore(code string) string {
+	code = strings.ToUpper(strings.TrimSpace(code))
+	if code == "" {
+		return ""
 	}
-	var total int
-	a.db.QueryRow(`SELECT count(*) FROM users WHERE role IN ('admin','player')`).Scan(&total)
-	a.render(w, r, "home", map[string]any{"Avatars": avatars, "Total": total})
+	var name string
+	a.db.QueryRow(`SELECT name FROM stores WHERE code = ?`, code).Scan(&name)
+	return name
 }
 
 func (a *App) loginPage(w http.ResponseWriter, r *http.Request) {
-	a.render(w, r, "login", nil)
+	if u := a.currentUser(r); u != nil {
+		http.Redirect(w, r, homeFor(u), http.StatusSeeOther)
+		return
+	}
+	a.render(w, r, "login", map[string]any{"Splash": a.firstVisit(w, r)})
 }
 
 func (a *App) login(w http.ResponseWriter, r *http.Request) {
@@ -130,7 +138,7 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil || !checkPassword(u.PassHash, password) {
 		w.WriteHeader(http.StatusUnauthorized)
-		a.render(w, r, "login", map[string]any{"Error": "Usuario o contraseña incorrectos.", "Username": username})
+		a.render(w, r, "login", map[string]any{"Error": "Ese usuario o contraseña no coinciden. Prueba otra vez.", "Username": username})
 		return
 	}
 	if err := a.startSession(w, u.ID); err != nil {
@@ -146,7 +154,12 @@ func (a *App) logout(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) registerPage(w http.ResponseWriter, r *http.Request) {
-	a.render(w, r, "register", map[string]any{"Code": r.URL.Query().Get("code")})
+	if u := a.currentUser(r); u != nil {
+		http.Redirect(w, r, homeFor(u), http.StatusSeeOther)
+		return
+	}
+	code := r.URL.Query().Get("code")
+	a.render(w, r, "register", map[string]any{"Code": code, "InviteStore": a.inviteStore(code), "Splash": a.firstVisit(w, r)})
 }
 
 func (a *App) register(w http.ResponseWriter, r *http.Request) {
@@ -156,7 +169,7 @@ func (a *App) register(w http.ResponseWriter, r *http.Request) {
 	code := strings.ToUpper(strings.TrimSpace(r.PostFormValue("code")))
 	fail := func(msg string) {
 		w.WriteHeader(http.StatusBadRequest)
-		a.render(w, r, "register", map[string]any{"Error": msg, "Name": name, "Username": username, "Code": code})
+		a.render(w, r, "register", map[string]any{"Error": msg, "Name": name, "Username": username, "Code": code, "InviteStore": a.inviteStore(code)})
 	}
 	switch {
 	case !okName:

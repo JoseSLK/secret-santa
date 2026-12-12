@@ -1,0 +1,127 @@
+{{define "auth"}}
+{{$reg := eq .Page "register"}}
+<div class="auth{{if $reg}} is-register{{end}}{{if .Error}} has-error{{end}}">
+  {{if .Splash}}{{template "splash" .}}{{end}}
+
+  <div class="scene" aria-hidden="true">
+    <div class="scene-frame">
+      {{picture "montana-fondo" "scene-bg" "(min-width: 1024px) 50vw, 100vw" "hero"}}
+      <div class="snow snow-far"></div>
+      <div class="snow snow-near"></div>
+      <div class="cat">
+        <div class="cat-shake">
+          {{picture "trineo" "cat-sled" "(min-width: 1024px) 26vw, 50vw" "lazy"}}
+          {{picture "gato-ojos-abiertos" "cat-open" "(min-width: 1024px) 30vw, 38vh" "eager"}}
+          {{picture "gato-ojos-cerrados" "cat-closed" "(min-width: 1024px) 30vw, 38vh" "eager"}}
+        </div>
+      </div>
+      {{if $reg}}
+      <div class="celebrate">
+        {{picture "gato-con-chispita-bufanda" "celebrate-cat" "18vw" "lazy"}}
+        {{picture "muneco-nieve-bufanda" "celebrate-snowman" "16vw" "lazy"}}
+      </div>
+      {{end}}
+    </div>
+  </div>
+
+  <main class="panel">
+    <div class="panel-inner">
+      <h1 class="brand"><span>Santa</span> <span>Secreto</span></h1>
+      <p class="tagline">Shhh… que nadie se entere.</p>
+
+      {{with .InviteStore}}<p class="chip invite-chip">{{template "icon-gift"}} Te invitaron a la tienda «{{.}}»</p>{{end}}
+
+      <div class="tabs" role="tablist" aria-label="Acceso">
+        <a role="tab" id="tab-login" href="/login" aria-controls="auth-form" aria-selected="{{if $reg}}false{{else}}true{{end}}"{{if $reg}} tabindex="-1"{{end}}>Entrar</a>
+        <a role="tab" id="tab-register" href="/register{{with .Code}}?code={{.}}{{end}}" aria-controls="auth-form" aria-selected="{{if $reg}}true{{else}}false{{end}}"{{if not $reg}} tabindex="-1"{{end}}>Crear cuenta</a>
+      </div>
+
+      <div class="card auth-card" role="tabpanel" id="auth-form" aria-labelledby="{{if $reg}}tab-register{{else}}tab-login{{end}}">
+        <div class="auth-banner">
+          {{with .Error}}<div class="banner error" role="alert">{{template "icon-alert"}}<p>{{.}}</p></div>{{end}}
+        </div>
+        {{if $reg}}
+        <form method="post" action="/register" class="stack" data-auth>
+          <div class="field">
+            <label for="f-code">Código de tu tienda</label>
+            <input id="f-code" name="code" value="{{.Code}}" required placeholder="NIEVE-1234" autocapitalize="characters" autocomplete="off" class="code"
+              aria-describedby="err-code" data-err-required="Necesitamos el código de tu tienda. Pídeselo a tu administrador.">
+            {{template "field-error" "err-code"}}
+          </div>
+          <div class="field">
+            <label for="f-name">Nombre</label>
+            <input id="f-name" name="name" value="{{.Name}}" required maxlength="60" autocomplete="name" placeholder="Como te conocen en la tienda"
+              aria-describedby="hint-name err-name" data-err-required="Escribe tu nombre para que te reconozcan.">
+            <p class="hint-text" id="hint-name">Así te verán tus amigos.</p>
+            {{template "field-error" "err-name"}}
+          </div>
+          <div class="field">
+            <label for="f-user">Usuario</label>
+            <input id="f-user" name="username" value="{{.Username}}" required pattern="[a-zA-Z0-9._\-]{3,30}" autocomplete="username" autocapitalize="none" spellcheck="false"
+              aria-describedby="hint-user err-user" data-err-required="Elige un usuario para entrar." data-err-pattern="Usa de 3 a 30 letras, números, punto, guion o guion bajo (sin espacios ni tildes).">
+            <p class="hint-text" id="hint-user">Con él entrarás. Letras, números, punto o guion.</p>
+            {{template "field-error" "err-user"}}
+          </div>
+          <div class="field">
+            <label for="f-pass">Contraseña</label>
+            <div class="field-row">
+              <input id="f-pass" type="password" name="password" required minlength="8" autocomplete="new-password" data-strength
+                aria-describedby="hint-pass err-pass" data-err-required="Inventa una contraseña." data-err-short="Que tenga al menos 8 caracteres.">
+            </div>
+            <p class="hint-text" id="hint-pass">Mínimo 8 caracteres.</p>
+            {{template "field-error" "err-pass"}}
+          </div>
+          {{template "submit" (dict "Label" "Unirme al intercambio" "Loading" "Uniéndote…")}}
+        </form>
+        <p class="switch">¿Ya tienes cuenta? <a href="/login">Entra</a></p>
+        {{else}}
+        <form method="post" action="/login" class="stack" data-auth>
+          <div class="field">
+            <label for="f-user">Usuario</label>
+            <input id="f-user" name="username" value="{{.Username}}" required autocomplete="username" autocapitalize="none" spellcheck="false" autofocus
+              aria-describedby="err-user" data-err-required="Escribe tu usuario."{{if .Error}} aria-invalid="true"{{end}}>
+            {{template "field-error" "err-user"}}
+          </div>
+          <div class="field">
+            <label for="f-pass">Contraseña</label>
+            <div class="field-row">
+              <input id="f-pass" type="password" name="password" required autocomplete="current-password"{{if .Error}} aria-invalid="true"{{end}}
+                aria-describedby="err-pass" data-err-required="Escribe tu contraseña.">
+            </div>
+            {{template "field-error" "err-pass"}}
+          </div>
+          {{template "submit" (dict "Label" "Entrar" "Loading" "Entrando…")}}
+        </form>
+        <p class="switch">¿Primera vez? <a href="/register">Crea tu cuenta</a></p>
+        {{end}}
+      </div>
+
+      {{picture "arbol-con-nieve" "panel-tree" "150px" "lazy"}}
+    </div>
+  </main>
+  <div class="curtain" aria-hidden="true"></div>
+</div>
+{{end}}
+
+{{define "splash"}}
+<div class="splash" aria-hidden="true">
+  {{picture "montana-fondo" "splash-bg" "100vw" "eager"}}
+  <p class="splash-logo"><span>Santa</span> <span>Secreto</span></p>
+  <div class="rider">
+    {{picture "trineo" "rider-sled" "40vw" "eager"}}
+    {{picture "gato-ojos-abiertos" "rider-cat" "34vw" "eager"}}
+  </div>
+</div>
+{{end}}
+
+{{define "submit"}}
+<button class="btn block big" data-loading="{{.Loading}}">
+  <svg class="flake" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2M4 10.5l2.6-1.5L5.9 6M18.1 18l-.7-3 2.6-1.5M4 13.5l2.6 1.5-.7 3M18.1 6l-.7 3 2.6 1.5"/></svg>
+  <span class="btn-label">{{.Label}}</span>
+</button>
+{{end}}
+
+{{define "field-error"}}<p class="field-error" id="{{.}}" hidden>{{template "icon-alert"}}<span></span></p>{{end}}
+
+{{define "icon-alert"}}<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2 1 21h22L12 2Zm-1 7h2v6h-2V9Zm0 8h2v2h-2v-2Z"/></svg>{{end}}
+{{define "icon-gift"}}<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M20 7h-2.2A3 3 0 0 0 12 3.8 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3h8V7h2v4h8V8a1 1 0 0 0-1-1Zm-11 0a1 1 0 1 1 1-1v1H9Zm6 0h-1V6a1 1 0 1 1 1 1ZM4 13v7a1 1 0 0 0 1 1h6v-8H4Zm9 8h6a1 1 0 0 0 1-1v-7h-7v8Z"/></svg>{{end}}

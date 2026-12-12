@@ -9,8 +9,12 @@
 <link rel="preload" href="/static/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{asset "style.css"}}">
 <link rel="icon" href="{{asset "favicon.svg"}}" type="image/svg+xml">
+<script src="{{asset "app.js"}}" defer></script>
 </head>
 <body class="page-{{.Page}}">
+{{if or (eq .Page "login") (eq .Page "register")}}
+{{template "content" .}}
+{{else}}
 <header class="site-header">
   <a class="logo" href="/"><img src="{{asset "favicon.svg"}}" alt="" width="30" height="30">Santa Secreto</a>
   {{with .User}}
@@ -33,5 +37,6 @@
   {{picture "arbol-con-nieve" "footer-tree" "110px" "lazy"}}
   <footer class="site-footer"><p class="hand">Hecho con cariño para la temporada</p></footer>
 </div>
+{{end}}
 </body>
 </html>

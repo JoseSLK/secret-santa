@@ -1,11 +1,1 @@
-{{define "content"}}
-<section class="card narrow">
-  <h1>Hola de nuevo</h1>
-  <form method="post" action="/login" class="stack">
-    <label>Usuario <input name="username" value="{{.Username}}" required autocomplete="username" autofocus></label>
-    <label>Contraseña <input type="password" name="password" required autocomplete="current-password"></label>
-    <button class="btn">Entrar</button>
-  </form>
-  <p class="muted">¿Primera vez? <a href="/register">Inscríbete aquí</a>.</p>
-</section>
-{{end}}
+{{define "content"}}{{template "auth" .}}{{end}}

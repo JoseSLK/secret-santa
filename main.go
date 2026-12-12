@@ -67,6 +67,13 @@ func loadPages() map[string]*template.Template {
 	funcs := template.FuncMap{
 		"asset":   func(name string) string { return assets[name] },
 		"picture": pictureFunc(assets),
+		"dict": func(kv ...any) map[string]any {
+			m := map[string]any{}
+			for i := 0; i+1 < len(kv); i += 2 {
+				m[kv[i].(string)] = kv[i+1]
+			}
+			return m
+		},
 		"pct": func(a, b int) int {
 			if b == 0 {
 				return 0
@@ -78,8 +85,12 @@ func loadPages() map[string]*template.Template {
 		},
 	}
 	pages := map[string]*template.Template{}
-	for _, p := range []string{"home", "login", "register", "me", "admin", "mega", "character", "family"} {
-		pages[p] = template.Must(template.New("layout.html").Funcs(funcs).ParseFS(templateFS, "templates/layout.html", "templates/"+p+".html"))
+	for _, p := range []string{"login", "register", "me", "admin", "mega", "character", "family"} {
+		files := []string{"templates/layout.html", "templates/" + p + ".html"}
+		if p == "login" || p == "register" {
+			files = append(files, "templates/auth.html")
+		}
+		pages[p] = template.Must(template.New("layout.html").Funcs(funcs).ParseFS(templateFS, files...))
 	}
 	return pages
 }
@@ -127,7 +138,7 @@ func (a *App) routes() http.Handler {
 func securityHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
-		h.Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+		h.Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "same-origin")
 		next.ServeHTTP(w, r)
