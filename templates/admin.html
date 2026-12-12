@@ -19,17 +19,17 @@
 <section class="card">
   <h2>El sorteo</h2>
   {{if .Store.Drawn}}
-    <p>Sorteo realizado. Regalos listos: <b>{{.Ready}} de {{len .People}}</b></p>
-    <progress value="{{.Ready}}" max="{{len .People}}">{{pct .Ready (len .People)}}%</progress>
+    <p>Sorteo realizado. Regalos listos: <b>{{.Ready}} de {{.Players}}</b></p>
+    <progress value="{{.Ready}}" max="{{.Players}}">{{pct .Ready .Players}}%</progress>
     <form method="post" action="/admin/reset" class="danger-zone">
       <label class="check"><input type="checkbox" name="confirm" value="1" required> Sí, quiero reiniciar el sorteo (se borran asignaciones y mensajes)</label>
       <button class="btn danger">Reiniciar sorteo</button>
     </form>
   {{else if .TooFew}}
-    <p>Se necesitan al menos 3 participantes. Van <b>{{len .People}}</b>.</p>
+    <p>Se necesitan al menos 3 participantes. Van <b>{{.Players}}</b>.</p>
   {{else}}
     <form method="post" action="/admin/draw" class="stack">
-      <p>Hay <b>{{len .People}}</b> participantes. Al sortear se cierran las inscripciones.</p>
+      <p>Hay <b>{{.Players}}</b> participantes. Al sortear se cierran las inscripciones.</p>
       {{if .Odd}}
         <p class="flash warn">Ojo: el número de participantes es impar. El sorteo funciona igual, pero quizás falta alguien por inscribirse.</p>
         <label class="check"><input type="checkbox" name="confirm_odd" value="1" required> Entiendo, sortear igual</label>
@@ -41,11 +41,15 @@
 </section>
 
 <section class="card">
-  <h2>Participantes ({{len .People}})</h2>
+  <h2>Participantes ({{.Players}})</h2>
+  <form method="post" action="/admin/participate" class="row">
+    <label class="check"><input type="checkbox" name="participate" value="1"{{if .User.Playing}} checked{{end}}{{if .Store.Drawn}} disabled{{end}}> Tú también participas en el sorteo</label>
+    {{if not .Store.Drawn}}<button class="btn ghost">Guardar</button>{{end}}
+  </form>
   <ul class="people">
     {{range .People}}
     <li>
-      <span class="who"><img class="avatar" src="/a/{{.Avatar}}.svg" alt="" width="36" height="36" loading="lazy">{{.Name}} <small class="muted">@{{.Username}}</small>{{if eq .Role "admin"}} <small class="tag">admin</small>{{end}}</span>
+      <span class="who"><img class="avatar" src="/a/{{.Avatar}}.svg" alt="" width="36" height="36" loading="lazy">{{.Name}} <small class="muted">@{{.Username}}</small>{{if eq .Role "admin"}} <small class="tag">admin</small>{{end}}{{if not .Playing}} <small class="tag">no juega</small>{{end}}</span>
       <span class="right">
         {{if .WishLove}}<small class="tag ok">con pistas</small>{{else}}<small class="tag">sin pistas</small>{{end}}
         {{if and (not $.Store.Drawn) (ne .Role "admin")}}

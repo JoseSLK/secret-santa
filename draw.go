@@ -65,7 +65,7 @@ func runDraw(db *sql.DB, storeID int64) error {
 	if drawn {
 		return errAlreadyDraw
 	}
-	rows, err := tx.Query(`SELECT id FROM users WHERE store_id = ? AND role IN ('admin','player')`, storeID)
+	rows, err := tx.Query(`SELECT id FROM users WHERE store_id = ? AND role IN ('admin','player') AND participating = 1`, storeID)
 	if err != nil {
 		return err
 	}

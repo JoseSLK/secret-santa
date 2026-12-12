@@ -16,33 +16,34 @@ var usernameRe = regexp.MustCompile(`^[a-zA-Z0-9._-]{3,30}$`)
 
 // flashes maps short keys (passed in ?m=) to user-facing messages.
 var flashes = map[string]string{
-	"wishes":     "¡Pistas guardadas! Tu Santa te lo agradece.",
-	"sent":       "Mensaje enviado en secreto.",
-	"settings":   "Datos del intercambio guardados.",
-	"drawn":      "¡Sorteo realizado! Cada uno ya puede destapar su regalo.",
-	"reset":      "Sorteo reiniciado. Las inscripciones están abiertas otra vez.",
-	"removed":    "Participante quitado.",
-	"toofew":     "Se necesitan al menos 3 participantes para sortear.",
-	"odd":        "Hay un número impar de participantes. Marca la casilla para confirmar.",
-	"confirm":    "Marca la casilla de confirmación para continuar.",
-	"already":    "El sorteo ya fue realizado.",
-	"locked":     "No se puede quitar a nadie después del sorteo. Reinicia el sorteo primero.",
-	"store":      "Tienda creada.",
-	"admin":      "Administrador listo.",
-	"password":   "Contraseña actualizada.",
-	"code":       "Nuevo código generado.",
-	"codetaken":  "Ese código ya está en uso.",
-	"deleted":    "Tienda eliminada.",
-	"invalid":    "Revisa los datos del formulario.",
-	"taken":      "Ese usuario ya existe.",
-	"ready":      "¡Regalo marcado como listo!",
-	"notready":   "Regalo marcado como pendiente.",
-	"nodraw":     "Todavía no hay sorteo.",
-	"selfremove": "No puedes quitarte a ti mismo.",
-	"welcome":    "¡Bienvenido a la Familia D'Lexus! Te tocó este personaje al azar. Personalízalo a tu gusto.",
-	"character":  "¡Personaje guardado! Así te verá toda la familia.",
-	"surprise":   "¡Sorpresa! Tienes un personaje nuevo.",
-	"powerlong":  "Tu superpoder es muy largo: máximo 80 caracteres.",
+	"wishes":      "¡Pistas guardadas! Tu Santa te lo agradece.",
+	"sent":        "Mensaje enviado en secreto.",
+	"settings":    "Datos del intercambio guardados.",
+	"participate": "Tu participación en el sorteo quedó guardada.",
+	"drawn":       "¡Sorteo realizado! Cada uno ya puede destapar su regalo.",
+	"reset":       "Sorteo reiniciado. Las inscripciones están abiertas otra vez.",
+	"removed":     "Participante quitado.",
+	"toofew":      "Se necesitan al menos 3 participantes para sortear.",
+	"odd":         "Hay un número impar de participantes. Marca la casilla para confirmar.",
+	"confirm":     "Marca la casilla de confirmación para continuar.",
+	"already":     "El sorteo ya fue realizado.",
+	"locked":      "No se puede quitar a nadie después del sorteo. Reinicia el sorteo primero.",
+	"store":       "Tienda creada.",
+	"admin":       "Administrador listo.",
+	"password":    "Contraseña actualizada.",
+	"code":        "Nuevo código generado.",
+	"codetaken":   "Ese código ya está en uso.",
+	"deleted":     "Tienda eliminada.",
+	"invalid":     "Revisa los datos del formulario.",
+	"taken":       "Ese usuario ya existe.",
+	"ready":       "¡Regalo marcado como listo!",
+	"notready":    "Regalo marcado como pendiente.",
+	"nodraw":      "Todavía no hay sorteo.",
+	"selfremove":  "No puedes quitarte a ti mismo.",
+	"welcome":     "¡Bienvenido a la Familia D'Lexus! Te tocó este personaje al azar. Personalízalo a tu gusto.",
+	"character":   "¡Personaje guardado! Así te verá toda la familia.",
+	"surprise":    "¡Sorpresa! Tienes un personaje nuevo.",
+	"powerlong":   "Tu superpoder es muy largo: máximo 80 caracteres.",
 }
 
 func (a *App) render(w http.ResponseWriter, r *http.Request, page string, data map[string]any) {
@@ -272,7 +273,7 @@ func (a *App) mePage(w http.ResponseWriter, r *http.Request) {
 		data["Days"] = days
 	}
 	var count int
-	a.db.QueryRow(`SELECT count(*) FROM users WHERE store_id = ? AND role IN ('admin','player')`, store.ID).Scan(&count)
+	a.db.QueryRow(`SELECT count(*) FROM users WHERE store_id = ? AND role IN ('admin','player') AND participating = 1`, store.ID).Scan(&count)
 	data["Count"] = count
 
 	if store.Drawn {
@@ -390,15 +391,18 @@ func (a *App) adminPage(w http.ResponseWriter, r *http.Request) {
 		serverError(w, err)
 		return
 	}
-	ready := 0
+	ready, players := 0, 0
 	for _, p := range people {
-		if p.GiftReady {
-			ready++
+		if p.Playing {
+			players++
+			if p.GiftReady {
+				ready++
+			}
 		}
 	}
 	a.render(w, r, "admin", map[string]any{
-		"Store": store, "People": people, "Ready": ready,
-		"Odd": len(people)%2 == 1, "TooFew": len(people) < minPlayers,
+		"Store": store, "People": people, "Ready": ready, "Players": players,
+		"Odd": players%2 == 1, "TooFew": players < minPlayers,
 	})
 }
 
@@ -420,7 +424,7 @@ func (a *App) adminSettings(w http.ResponseWriter, r *http.Request) {
 func (a *App) adminDraw(w http.ResponseWriter, r *http.Request) {
 	u := userFrom(r)
 	var n int
-	a.db.QueryRow(`SELECT count(*) FROM users WHERE store_id = ? AND role IN ('admin','player')`, u.StoreID.Int64).Scan(&n)
+	a.db.QueryRow(`SELECT count(*) FROM users WHERE store_id = ? AND role IN ('admin','player') AND participating = 1`, u.StoreID.Int64).Scan(&n)
 	if n%2 == 1 && r.PostFormValue("confirm_odd") != "1" {
 		redirect(w, r, "/admin", "odd")
 		return
@@ -447,6 +451,30 @@ func (a *App) adminReset(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	redirect(w, r, "/admin", "reset")
+}
+
+// adminParticipate lets the store admin (the organizer) choose whether they
+// also play in the draw. Locked once the draw ran, like removals.
+func (a *App) adminParticipate(w http.ResponseWriter, r *http.Request) {
+	u := userFrom(r)
+	store, err := getStore(a.db, u.StoreID.Int64)
+	if err != nil {
+		serverError(w, err)
+		return
+	}
+	if store.Drawn {
+		redirect(w, r, "/admin", "locked")
+		return
+	}
+	playing := 0
+	if r.PostFormValue("participate") == "1" {
+		playing = 1
+	}
+	if _, err := a.db.Exec(`UPDATE users SET participating = ? WHERE id = ?`, playing, u.ID); err != nil {
+		serverError(w, err)
+		return
+	}
+	redirect(w, r, "/admin", "participate")
 }
 
 func (a *App) adminRemove(w http.ResponseWriter, r *http.Request) {
@@ -484,8 +512,8 @@ func (a *App) megaPage(w http.ResponseWriter, r *http.Request) {
 	rows, err := a.db.Query(`
 		SELECT s.id, s.name, s.code, s.budget, s.exchange_date, s.drawn,
 		       coalesce(ad.name, ''), coalesce(ad.username, ''),
-		       (SELECT count(*) FROM users p WHERE p.store_id = s.id AND p.role IN ('admin','player')),
-		       (SELECT count(*) FROM users p WHERE p.store_id = s.id AND p.role IN ('admin','player') AND p.gift_ready)
+		       (SELECT count(*) FROM users p WHERE p.store_id = s.id AND p.role IN ('admin','player') AND p.participating),
+		       (SELECT count(*) FROM users p WHERE p.store_id = s.id AND p.role IN ('admin','player') AND p.participating AND p.gift_ready)
 		FROM stores s LEFT JOIN users ad ON ad.store_id = s.id AND ad.role = 'admin'
 		ORDER BY s.name COLLATE NOCASE`)
 	if err != nil {
@@ -564,7 +592,11 @@ func (a *App) megaSetAdmin(w http.ResponseWriter, r *http.Request) {
 		serverError(w, err)
 		return
 	}
-	if _, err := tx.Exec(`INSERT INTO users(store_id, username, name, pass_hash, role, avatar, power) VALUES (?, ?, ?, ?, 'admin', ?, ?)`, store.ID, username, name, hash, randomAvatar().Code(), randomPower()); err != nil {
+	playing := 0
+	if r.PostFormValue("participate") == "1" {
+		playing = 1
+	}
+	if _, err := tx.Exec(`INSERT INTO users(store_id, username, name, pass_hash, role, avatar, power, participating) VALUES (?, ?, ?, ?, 'admin', ?, ?, ?)`, store.ID, username, name, hash, randomAvatar().Code(), randomPower(), playing); err != nil {
 		if strings.Contains(err.Error(), "UNIQUE") {
 			redirect(w, r, "/mega", "taken")
 			return

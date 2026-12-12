@@ -88,7 +88,7 @@ func (a *App) familyPage(w http.ResponseWriter, r *http.Request) {
 
 	rows, err := a.db.Query(`
 		SELECT s.id, s.name, count(u.id) FROM stores s
-		JOIN users u ON u.store_id = s.id AND u.role IN ('admin','player')
+		JOIN users u ON u.store_id = s.id AND u.role IN ('admin','player') AND u.participating = 1
 		GROUP BY s.id ORDER BY s.name COLLATE NOCASE`)
 	if err != nil {
 		serverError(w, err)
@@ -111,7 +111,7 @@ func (a *App) familyPage(w http.ResponseWriter, r *http.Request) {
 	rows, err = a.db.Query(`
 		SELECT u.id, u.name, s.name, u.avatar, u.power, u.role = 'admin' FROM users u
 		JOIN stores s ON s.id = u.store_id
-		WHERE u.role IN ('admin','player') AND (? = 0 OR s.id = ?)
+		WHERE u.role IN ('admin','player') AND u.participating = 1 AND (? = 0 OR s.id = ?)
 		ORDER BY s.name COLLATE NOCASE, u.name COLLATE NOCASE`, selected, selected)
 	if err != nil {
 		serverError(w, err)

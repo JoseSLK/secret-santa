@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS users (
 	name       TEXT NOT NULL,
 	pass_hash  TEXT NOT NULL,
 	role       TEXT NOT NULL CHECK (role IN ('mega','admin','player')),
+	participating INTEGER NOT NULL DEFAULT 1,
 	wish_love  TEXT NOT NULL DEFAULT '',
 	wish_size  TEXT NOT NULL DEFAULT '',
 	wish_avoid TEXT NOT NULL DEFAULT '',
@@ -82,6 +83,7 @@ func migrate(db *sql.DB) error {
 		{"users", "avatar", `TEXT NOT NULL DEFAULT ''`},
 		{"users", "power", `TEXT NOT NULL DEFAULT ''`},
 		{"assignments", "revealed", `INTEGER NOT NULL DEFAULT 0`},
+		{"users", "participating", `INTEGER NOT NULL DEFAULT 1`},
 	} {
 		var n int
 		if err := db.QueryRow(`SELECT count(*) FROM pragma_table_info(?) WHERE name = ?`, c.table, c.col).Scan(&n); err != nil {
@@ -128,6 +130,7 @@ type User struct {
 	GiftReady bool
 	Avatar    string
 	Power     string
+	Playing   bool
 }
 
 func (u *User) PowerLabel() string { return powerLabel(u.Power) }
@@ -141,11 +144,11 @@ type Store struct {
 	Drawn        bool
 }
 
-const userCols = `id, store_id, username, name, pass_hash, role, wish_love, wish_size, wish_avoid, gift_ready, avatar, power`
+const userCols = `id, store_id, username, name, pass_hash, role, wish_love, wish_size, wish_avoid, gift_ready, avatar, power, participating`
 
 func scanUser(row interface{ Scan(...any) error }) (*User, error) {
 	u := &User{}
-	err := row.Scan(&u.ID, &u.StoreID, &u.Username, &u.Name, &u.PassHash, &u.Role, &u.WishLove, &u.WishSize, &u.WishAvoid, &u.GiftReady, &u.Avatar, &u.Power)
+	err := row.Scan(&u.ID, &u.StoreID, &u.Username, &u.Name, &u.PassHash, &u.Role, &u.WishLove, &u.WishSize, &u.WishAvoid, &u.GiftReady, &u.Avatar, &u.Power, &u.Playing)
 	return u, err
 }
 
@@ -173,7 +176,8 @@ func getStoreByCode(db *sql.DB, code string) (*Store, error) {
 	return scanStore(db.QueryRow(`SELECT `+storeCols+` FROM stores WHERE code = ?`, code))
 }
 
-// participants returns every player and admin of a store (admins play too).
+// participants returns every player and admin of a store. Whether each one
+// actually plays in the draw is their `participating` flag, not this list.
 func participants(db *sql.DB, storeID int64) ([]*User, error) {
 	rows, err := db.Query(`SELECT `+userCols+` FROM users WHERE store_id = ? AND role IN ('admin','player') ORDER BY name COLLATE NOCASE`, storeID)
 	if err != nil {

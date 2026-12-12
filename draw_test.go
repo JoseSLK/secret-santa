@@ -99,3 +99,41 @@ func TestRunDrawAndReset(t *testing.T) {
 		t.Fatalf("reset left %d rows", n)
 	}
 }
+
+func TestDrawSkipsNonParticipants(t *testing.T) {
+	db, err := openDB(filepath.Join(t.TempDir(), "t.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	res, _ := db.Exec(`INSERT INTO stores(name, code) VALUES ('Sede', 'X-2')`)
+	sid, _ := res.LastInsertId()
+	add := func(name string, playing bool) int64 {
+		r, err := db.Exec(`INSERT INTO users(store_id, username, name, pass_hash, role, participating) VALUES (?, ?, ?, 'x', 'player', ?)`, sid, name, name, playing)
+		if err != nil {
+			t.Fatal(err)
+		}
+		id, _ := r.LastInsertId()
+		return id
+	}
+	add("a", true)
+	add("b", true)
+	boss := add("organizador", false) // organizes but does not play
+
+	// Three users but only two play: not enough for a draw.
+	if err := runDraw(db, sid); err != errTooFew {
+		t.Fatalf("want errTooFew, got %v", err)
+	}
+	add("c", true)
+	if err := runDraw(db, sid); err != nil {
+		t.Fatal(err)
+	}
+	var n int
+	db.QueryRow(`SELECT count(*) FROM assignments WHERE store_id = ? AND (giver_id = ? OR receiver_id = ?)`, sid, boss, boss).Scan(&n)
+	if n != 0 {
+		t.Fatalf("non-participant got %d assignments", n)
+	}
+	db.QueryRow(`SELECT count(*) FROM assignments WHERE store_id = ?`, sid).Scan(&n)
+	if n != 3 {
+		t.Fatalf("want 3 assignments, got %d", n)
+	}
+}

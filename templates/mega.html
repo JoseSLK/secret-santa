@@ -39,6 +39,7 @@
       <label>Nombre <input name="name" required maxlength="60"></label>
       <label>Usuario <input name="username" required pattern="[a-zA-Z0-9._\-]{3,30}" autocomplete="off"></label>
       <label>Contraseña inicial <input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
+      <label class="check"><input type="checkbox" name="participate" value="1" checked> El organizador también participa en el sorteo</label>
       {{if .AdminUsername}}<p class="muted">El admin actual seguirá jugando como participante.</p>{{end}}
       <button class="btn">Guardar</button>
     </form>
