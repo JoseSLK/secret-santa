@@ -103,8 +103,6 @@
     form.noValidate = true; // reemplazamos los globos nativos por errores inline
 
     form.querySelectorAll('input[type="password"]').forEach(addRevealButton);
-    var strengthInput = form.querySelector("[data-strength]");
-    if (strengthInput) addStrengthMeter(strengthInput);
 
     form.querySelectorAll("input").forEach(function (input) {
       input.addEventListener("input", function () {
@@ -168,26 +166,6 @@
     input.parentNode.appendChild(btn);
   }
 
-  function addStrengthMeter(input) {
-    var meter = document.createElement("p");
-    meter.className = "strength";
-    meter.id = input.id + "-strength";
-    meter.setAttribute("aria-live", "polite");
-    meter.innerHTML = '<span class="bars" aria-hidden="true"><span></span><span></span><span></span></span><span class="label"></span>';
-    input.closest(".field").appendChild(meter);
-    input.setAttribute("aria-describedby", input.getAttribute("aria-describedby") + " " + meter.id);
-    var labels = ["", "Débil", "Aceptable", "Fuerte"];
-    input.addEventListener("input", function () {
-      var p = input.value, level = 0;
-      if (p) {
-        var kinds = [/[a-záéíóúñ]/, /[A-ZÁÉÍÓÚÑ]/, /\d/, /[^\wáéíóúñÁÉÍÓÚÑ]/].filter(function (r) { return r.test(p); }).length;
-        level = p.length < 8 ? 1 : (p.length >= 12 && kinds >= 3) ? 3 : (p.length >= 10 || kinds >= 3) ? 2 : 1;
-      }
-      meter.dataset.level = level;
-      meter.querySelector(".label").textContent = p.length && p.length < 8 ? "Muy corta" : labels[level];
-    });
-  }
-
   function shake(auth) {
     if (reduced.matches) return;
     var el = auth.querySelector(".cat-shake");
@@ -228,7 +206,7 @@
           auth.querySelector(".auth-banner").innerHTML = banner.innerHTML;
           var pass = form.querySelector('input[name="password"]');
           pass.value = "";
-          pass.dispatchEvent(new Event("input")); // actualiza el medidor de fuerza
+          pass.dispatchEvent(new Event("input")); // limpia el estado de error del campo
           var user = form.querySelector('input[name="username"]');
           if (form.getAttribute("action") === "/login") {
             // usuario o contraseña no coinciden: ambos campos quedan marcados

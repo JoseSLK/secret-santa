@@ -96,6 +96,6 @@ Self-hosted en `static/fonts/` (la CSP bloquea Google Fonts), subset latin
 | Errores del servidor en banner + sacudida del gato al cargar | Errores inline por campo (icono + texto, `aria-invalid`) en vez de los globos nativos |
 | Validación nativa del navegador (required, pattern, minlength) | Botón Mostrar/Ocultar contraseña |
 | Envío clásico del formulario | Estado "Entrando…" con copo girando; gato con ojos cerrados y balanceo lento |
-| Nieve, balanceo, zoom del fondo | Indicador de fuerza de contraseña (registro) |
-| Revelación del regalo con `<details>` | Envío con fetch: transición de éxito (trineo sale por abajo + fade) o banner de error sin recargar |
+| Nieve, balanceo, zoom del fondo | Destapar el regalo sin recargar (queda marcado en el servidor) |
+| Revelación del regalo con un POST clásico | Envío con fetch: transición de éxito (trineo sale por abajo + fade) o banner de error sin recargar |
 | `prefers-reduced-motion` desactiva todo el movimiento | Sin nieve con `saveData` o red 2g |

@@ -14,6 +14,10 @@ import (
 
 var usernameRe = regexp.MustCompile(`^[a-zA-Z0-9._-]{3,30}$`)
 
+// minPasswordLen is the only password requirement: a short floor so accounts
+// can't be left empty or trivial. Kept low on purpose to ease registration.
+const minPasswordLen = 4
+
 // flashes maps short keys (passed in ?m=) to user-facing messages.
 var flashes = map[string]string{
 	"wishes":      "¡Pistas guardadas! Tu Santa te lo agradece.",
@@ -188,8 +192,8 @@ func (a *App) register(w http.ResponseWriter, r *http.Request) {
 	case !usernameRe.MatchString(username):
 		fail("El usuario debe tener 3 a 30 letras, números, punto, guion o guion bajo.")
 		return
-	case utf8.RuneCountInString(password) < 8:
-		fail("La contraseña debe tener al menos 8 caracteres.")
+	case utf8.RuneCountInString(password) < minPasswordLen:
+		fail("La contraseña debe tener al menos 4 caracteres.")
 		return
 	}
 	store, err := getStoreByCode(a.db, code)
@@ -565,7 +569,7 @@ func (a *App) megaSetAdmin(w http.ResponseWriter, r *http.Request) {
 	name, okName := field(r, "name", 1, 60)
 	username := strings.TrimSpace(r.PostFormValue("username"))
 	password := r.PostFormValue("password")
-	if !okName || !usernameRe.MatchString(username) || utf8.RuneCountInString(password) < 8 {
+	if !okName || !usernameRe.MatchString(username) || utf8.RuneCountInString(password) < minPasswordLen {
 		redirect(w, r, "/mega", "invalid")
 		return
 	}
@@ -613,7 +617,7 @@ func (a *App) megaSetAdmin(w http.ResponseWriter, r *http.Request) {
 
 func (a *App) megaResetAdminPassword(w http.ResponseWriter, r *http.Request) {
 	password := r.PostFormValue("password")
-	if utf8.RuneCountInString(password) < 8 {
+	if utf8.RuneCountInString(password) < minPasswordLen {
 		redirect(w, r, "/mega", "invalid")
 		return
 	}

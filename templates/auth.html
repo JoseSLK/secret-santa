@@ -65,10 +65,10 @@
           <div class="field">
             <label for="f-pass">Contraseña</label>
             <div class="field-row">
-              <input id="f-pass" type="password" name="password" required minlength="8" autocomplete="new-password" data-strength
-                aria-describedby="hint-pass err-pass" data-err-required="Inventa una contraseña." data-err-short="Que tenga al menos 8 caracteres.">
+              <input id="f-pass" type="password" name="password" required minlength="4" autocomplete="new-password"
+                aria-describedby="hint-pass err-pass" data-err-required="Inventa una contraseña." data-err-short="Que tenga al menos 4 caracteres.">
             </div>
-            <p class="hint-text" id="hint-pass">Mínimo 8 caracteres.</p>
+            <p class="hint-text" id="hint-pass">Mínimo 4 caracteres.</p>
             {{template "field-error" "err-pass"}}
           </div>
           {{template "submit" (dict "Label" "Unirme al intercambio" "Loading" "Uniéndote…")}}

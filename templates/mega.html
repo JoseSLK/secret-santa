@@ -25,7 +25,7 @@
     <details>
       <summary>Resetear contraseña del admin</summary>
       <form method="post" action="/mega/stores/{{.ID}}/password" class="row">
-        <label>Nueva contraseña <input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
+        <label>Nueva contraseña <input type="password" name="password" minlength="4" required autocomplete="new-password"></label>
         <button class="btn">Cambiar</button>
       </form>
     </details>
@@ -38,7 +38,7 @@
     <form method="post" action="/mega/stores/{{.ID}}/admin" class="stack">
       <label>Nombre <input name="name" required maxlength="60"></label>
       <label>Usuario <input name="username" required pattern="[a-zA-Z0-9._\-]{3,30}" autocomplete="off"></label>
-      <label>Contraseña inicial <input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
+      <label>Contraseña inicial <input type="password" name="password" minlength="4" required autocomplete="new-password"></label>
       <label class="check"><input type="checkbox" name="participate" value="1" checked> El organizador también participa en el sorteo</label>
       {{if .AdminUsername}}<p class="muted">El admin actual seguirá jugando como participante.</p>{{end}}
       <button class="btn">Guardar</button>
