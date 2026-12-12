@@ -12,6 +12,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     initSplash();
+    initCustomPower();
     var auth = document.querySelector(".auth");
     if (!auth) return;
     initBlink(auth);
@@ -31,6 +32,15 @@
     splash.addEventListener("click", skip);
     document.addEventListener("keydown", skip);
     splash.addEventListener("animationend", function (e) { if (e.animationName === "splash-out") skip(); });
+  }
+
+  // ---------- Personaje: escribir el superpoder marca la opción "Escribir el mío" ----------
+  function initCustomPower() {
+    var input = document.getElementById("power-custom");
+    var radio = document.getElementById("power-custom-radio");
+    if (!input || !radio) return;
+    input.addEventListener("input", function () { if (input.value.trim()) radio.checked = true; });
+    radio.addEventListener("change", function () { if (radio.checked) input.focus(); });
   }
 
   // ---------- Parpadeo del gato: intervalo aleatorio de 3 a 5 s ----------

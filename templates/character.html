@@ -28,10 +28,18 @@
 
   <fieldset class="card picker">
     <legend>Superpoder navideño</legend>
+    <p class="muted">Elige uno de la lista o escribe el tuyo.</p>
     <div class="powers">
       {{range .Powers}}
       <label class="pill"><input type="radio" name="power" value="{{.Key}}" {{if .Selected}}checked{{end}}><span>{{.Label}}</span></label>
       {{end}}
+      <label class="pill"><input type="radio" name="power" value="custom" id="power-custom-radio" {{if .CustomPower}}checked{{end}}><span>Escribir el mío</span></label>
+    </div>
+    <div class="field power-custom">
+      <label for="power-custom">Mi superpoder</label>
+      <input id="power-custom" name="power_custom" maxlength="{{.MaxPower}}" value="{{.CustomPower}}" autocomplete="off"
+        placeholder="Ej: Encuentra el regalo perfecto en 5 minutos" aria-describedby="power-custom-hint">
+      <p class="hint-text" id="power-custom-hint">Máximo {{.MaxPower}} caracteres. Si escribes aquí, este será tu superpoder.</p>
     </div>
   </fieldset>
 

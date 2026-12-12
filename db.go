@@ -125,7 +125,7 @@ type User struct {
 	Power     string
 }
 
-func (u *User) PowerLabel() string { return optionLabel(powers, u.Power) }
+func (u *User) PowerLabel() string { return powerLabel(u.Power) }
 
 type Store struct {
 	ID           int64

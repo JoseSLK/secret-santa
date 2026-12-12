@@ -5,6 +5,7 @@ import (
 	"math/rand/v2"
 	"net/http"
 	"strings"
+	"unicode/utf8"
 )
 
 type Option struct{ Key, Label string }
@@ -73,6 +74,36 @@ func hasOption(opts []Option, key string) bool {
 		}
 	}
 	return false
+}
+
+// maxPowerLen caps a custom superpower (runes) so it fits on a family card.
+const maxPowerLen = 80
+
+// powerLabel shows a superpower: catalog keys map to their label, anything
+// else is a custom text the user wrote.
+func powerLabel(p string) string {
+	if l := optionLabel(powers, p); l != "" {
+		return l
+	}
+	return p
+}
+
+// choosePower resolves the superpower form: a catalog key, or "custom" with
+// the user's own text. Without JS the radio may stay on a preset while the
+// user types, so new text that differs from the current power also wins.
+// ok is false only when the custom text is too long.
+func choosePower(selected, custom, current string) (string, bool) {
+	custom = strings.Join(strings.Fields(custom), " ")
+	if utf8.RuneCountInString(custom) > maxPowerLen {
+		return "", false
+	}
+	switch {
+	case custom != "" && (selected == "custom" || custom != current):
+		return custom, true
+	case hasOption(powers, selected):
+		return selected, true
+	}
+	return current, true
 }
 
 func optionLabel(opts []Option, key string) string {

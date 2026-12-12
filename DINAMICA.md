@@ -22,7 +22,7 @@ Al inscribirte te toca un **personaje al azar** (y un superpoder). Puedes dejarl
 | Accesorio | Bufanda, Corbatín, Lentes, Cascabel, Luces navideñas, Taza de chocolate |
 | Expresión | Feliz, Guiño, ¡Oh!, Dormilón, Travieso, Enamorado |
 | Fondo | Nieve, Chimenea, Bosque, Aurora, Noche estrellada, Bastón de caramelo |
-| Superpoder | "Dobla 100 camisetas por minuto", "Sobrevivió a tres Black Fridays seguidos", "Quita alarmas con la mirada"... |
+| Superpoder | "Dobla 100 camisetas por minuto", "Sobrevivió a tres Black Fridays seguidos", "Quita alarmas con la mirada"... o **el que tú escribas** (máx. 80 caracteres) |
 
 ¿No te decides? Usa **¡Sorpréndeme!**.
 

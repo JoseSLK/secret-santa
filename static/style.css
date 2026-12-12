@@ -280,6 +280,8 @@ progress::-moz-progress-bar { background: var(--pine); }
 .choice:hover { background: var(--paper); }
 .choice:has(input:checked) { border-color: var(--navy); background: var(--paper); box-shadow: var(--shadow-sm); }
 .choice:has(input:focus-visible), .pill:has(input:focus-visible) { outline: 3px solid var(--glow); outline-offset: 2px; }
+.power-custom { margin-top: 1rem; max-width: 36rem; }
+.picker > .muted { clear: both; margin: 0 0 .75rem; }
 .powers { clear: both; display: flex; flex-wrap: wrap; gap: .5rem; }
 .pill { position: relative; flex-direction: row; cursor: pointer; padding: .4rem .8rem; font-size: .85rem; border: 2px solid var(--navy); border-radius: var(--radius-sm); background: var(--paper); }
 .pill:has(input:checked) { background: var(--red); color: var(--paper); font-weight: 700; box-shadow: var(--shadow-sm); }

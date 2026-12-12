@@ -31,7 +31,11 @@ func (a *App) characterPage(w http.ResponseWriter, r *http.Request) {
 	for _, o := range powers {
 		pw = append(pw, Choice{Key: o.Key, Label: o.Label, Selected: o.Key == u.Power})
 	}
-	a.render(w, r, "character", map[string]any{"Avatar": av.Code(), "Pickers": pickers, "Powers": pw})
+	custom := ""
+	if !hasOption(powers, u.Power) {
+		custom = u.Power
+	}
+	a.render(w, r, "character", map[string]any{"Avatar": av.Code(), "Pickers": pickers, "Powers": pw, "CustomPower": custom, "MaxPower": maxPowerLen})
 }
 
 func (a *App) saveCharacter(w http.ResponseWriter, r *http.Request) {
@@ -44,9 +48,10 @@ func (a *App) saveCharacter(w http.ResponseWriter, r *http.Request) {
 			parts[i] = v
 		}
 	}
-	power := r.PostFormValue("power")
-	if !hasOption(powers, power) {
-		power = u.Power
+	power, ok := choosePower(r.PostFormValue("power"), r.PostFormValue("power_custom"), u.Power)
+	if !ok {
+		redirect(w, r, "/personaje", "powerlong")
+		return
 	}
 	if _, err := a.db.Exec(`UPDATE users SET avatar = ?, power = ? WHERE id = ?`, parseAvatar(strings.Join(parts, ".")).Code(), power, u.ID); err != nil {
 		serverError(w, err)
@@ -121,7 +126,7 @@ func (a *App) familyPage(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		m.Avatar = parseAvatar(m.Avatar).Code()
-		m.Power = optionLabel(powers, m.Power)
+		m.Power = powerLabel(m.Power)
 		members = append(members, m)
 	}
 	a.render(w, r, "family", map[string]any{"Members": members, "Stores": stores, "Total": total, "Selected": selected})

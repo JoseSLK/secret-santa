@@ -41,6 +41,7 @@ var flashes = map[string]string{
 	"welcome":    "¡Bienvenido a la Familia D'Lexus! Te tocó este personaje al azar. Personalízalo a tu gusto.",
 	"character":  "¡Personaje guardado! Así te verá toda la familia.",
 	"surprise":   "¡Sorpresa! Tienes un personaje nuevo.",
+	"powerlong":  "Tu superpoder es muy largo: máximo 80 caracteres.",
 }
 
 func (a *App) render(w http.ResponseWriter, r *http.Request, page string, data map[string]any) {
