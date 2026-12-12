@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Santa Secreto</title>
+<link rel="stylesheet" href="{{asset "style.css"}}">
+<link rel="icon" href="{{asset "favicon.svg"}}" type="image/svg+xml">
+</head>
+<body>
+<div class="snow" aria-hidden="true"></div>
+<header>
+  <a class="logo" href="/"><img src="{{asset "favicon.svg"}}" alt="" width="28" height="28">Santa Secreto</a>
+  {{with .User}}
+  <nav>
+    {{if ne .Role "mega"}}<a href="/me">Mi regalo</a>{{end}}
+    <a href="/">Familia D'Lexus</a>
+    {{if eq .Role "admin"}}<a href="/admin">Mi tienda</a>{{end}}
+    {{if eq .Role "mega"}}<a href="/mega">Tiendas</a>{{end}}
+    {{if ne .Role "mega"}}<a href="/personaje" class="me-chip" title="Mi personaje"><img class="avatar" src="/a/{{.Avatar}}.svg" alt="Mi personaje" width="34" height="34"></a>{{end}}
+    <form method="post" action="/logout"><button class="link">Salir</button></form>
+  </nav>
+  {{end}}
+</header>
+<main>
+{{with .Flash}}<p class="flash">{{.}}</p>{{end}}
+{{with .Error}}<p class="flash error">{{.}}</p>{{end}}
+{{template "content" .}}
+</main>
+<footer>Hecho con cariño para la temporada</footer>
+</body>
+</html>

@@ -1,0 +1,59 @@
+{{define "content"}}
+<section class="card">
+  <p class="eyebrow">Panel de administración</p>
+  <h1>{{.Store.Name}}</h1>
+  <p>Comparte este código con tu equipo para que se inscriban:</p>
+  <p class="invite">{{.Store.Code}}</p>
+  <p class="muted">O el enlace directo: <code>/register?code={{.Store.Code}}</code></p>
+</section>
+
+<section class="card">
+  <h2>El intercambio</h2>
+  <form method="post" action="/admin/settings" class="row">
+    <label>Presupuesto <input name="budget" maxlength="60" value="{{.Store.Budget}}" placeholder="$15.000"></label>
+    <label>Fecha <input type="date" name="date" value="{{.Store.ExchangeDate}}"></label>
+    <button class="btn">Guardar</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>El sorteo</h2>
+  {{if .Store.Drawn}}
+    <p>Sorteo realizado. Regalos listos: <b>{{.Ready}} de {{len .People}}</b></p>
+    <progress value="{{.Ready}}" max="{{len .People}}">{{pct .Ready (len .People)}}%</progress>
+    <form method="post" action="/admin/reset" class="danger-zone">
+      <label class="check"><input type="checkbox" name="confirm" value="1" required> Sí, quiero reiniciar el sorteo (se borran asignaciones y mensajes)</label>
+      <button class="btn danger">Reiniciar sorteo</button>
+    </form>
+  {{else if .TooFew}}
+    <p>Se necesitan al menos 3 participantes. Van <b>{{len .People}}</b>.</p>
+  {{else}}
+    <form method="post" action="/admin/draw" class="stack">
+      <p>Hay <b>{{len .People}}</b> participantes. Al sortear se cierran las inscripciones.</p>
+      {{if .Odd}}
+        <p class="flash warn">Ojo: el número de participantes es impar. El sorteo funciona igual, pero quizás falta alguien por inscribirse.</p>
+        <label class="check"><input type="checkbox" name="confirm_odd" value="1" required> Entiendo, sortear igual</label>
+      {{end}}
+      <button class="btn big">¡Hacer el sorteo!</button>
+    </form>
+  {{end}}
+  <p class="muted">Nadie, ni tú, puede ver quién le regala a quién.</p>
+</section>
+
+<section class="card">
+  <h2>Participantes ({{len .People}})</h2>
+  <ul class="people">
+    {{range .People}}
+    <li>
+      <span class="who"><img class="avatar" src="/a/{{.Avatar}}.svg" alt="" width="36" height="36" loading="lazy">{{.Name}} <small class="muted">@{{.Username}}</small>{{if eq .Role "admin"}} <small class="tag">admin</small>{{end}}</span>
+      <span class="right">
+        {{if .WishLove}}<small class="tag ok">con pistas</small>{{else}}<small class="tag">sin pistas</small>{{end}}
+        {{if and (not $.Store.Drawn) (ne .Role "admin")}}
+        <form method="post" action="/admin/remove/{{.ID}}"><button class="link danger" title="Quitar">quitar</button></form>
+        {{end}}
+      </span>
+    </li>
+    {{end}}
+  </ul>
+</section>
+{{end}}

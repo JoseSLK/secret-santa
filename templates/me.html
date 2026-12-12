@@ -1,0 +1,101 @@
+{{define "content"}}
+<section class="card">
+  <p class="eyebrow">{{.Store.Name}}</p>
+  <div class="spread">
+    <h1>Hola, {{.User.Name}}</h1>
+    <a href="/personaje" title="Editar mi personaje"><img class="avatar" src="/a/{{.User.Avatar}}.svg" alt="Mi personaje" width="64" height="64"></a>
+  </div>
+  <ul class="chips">
+    <li>{{.Count}} participantes</li>
+    {{with .Store.Budget}}<li>Presupuesto: {{.}}</li>{{end}}
+    {{if .Store.ExchangeDate}}
+      {{if gt .Days 0}}<li>Faltan {{.Days}} días</li>{{else if eq .Days 0}}<li>¡Hoy es el intercambio!</li>{{else}}<li>El intercambio ya pasó</li>{{end}}
+    {{end}}
+  </ul>
+</section>
+
+{{if .Store.Drawn}}
+  {{with .Receiver}}
+  <details class="card gift">
+    <summary>
+      <div class="box" aria-hidden="true"><span class="lid"></span><span class="body"></span></div>
+      <span class="hint">Toca para destapar tu regalo</span>
+    </summary>
+    <div class="reveal">
+      <p class="eyebrow">Le regalas a...</p>
+      <img class="avatar xl" src="/a/{{.Avatar}}.svg" alt="" width="140" height="140">
+      <h2 class="name">{{.Name}}</h2>
+      {{with .PowerLabel}}<p class="power">Superpoder: <b>{{.}}</b></p>{{end}}
+      <dl class="wishes">
+        <dt>Le encanta</dt><dd>{{or .WishLove "Aún no deja pistas. ¡Pregúntale por el buzón!"}}</dd>
+        {{with .WishSize}}<dt>Talla / medidas</dt><dd>{{.}}</dd>{{end}}
+        {{with .WishAvoid}}<dt>No le regales</dt><dd>{{.}}</dd>{{end}}
+      </dl>
+      <p class="muted">Tu nombre secreto es <b>{{$.Alias}}</b>. Así te verá en el buzón.</p>
+    </div>
+  </details>
+
+  <section class="card">
+    <h2>Buzón con {{.Name}}</h2>
+    <p class="muted">Tú le escribes como <b>{{$.Alias}}</b>.</p>
+    {{template "thread" (thread $.ToReceiver true)}}
+    <form method="post" action="/me/msg" class="send">
+      <input type="hidden" name="to" value="receiver">
+      <input name="body" required maxlength="500" placeholder="Una pista, una adivinanza...">
+      <button class="btn">Enviar</button>
+    </form>
+  </section>
+
+  <section class="card center">
+    <form method="post" action="/me/ready">
+      {{if $.User.GiftReady}}
+        <p>Ya tienes el regalo listo. ¡Bien hecho!</p>
+        <button class="btn ghost">Marcar como pendiente</button>
+      {{else}}
+        <button class="btn">¡Regalo listo!</button>
+      {{end}}
+    </form>
+  </section>
+  {{else}}
+  <section class="card"><p>El sorteo se hizo antes de que te unieras. Pídele al admin que lo reinicie para participar.</p></section>
+  {{end}}
+
+  {{if .SantaAlias}}
+  <section class="card">
+    <h2>Buzón con tu Santa</h2>
+    <p class="muted">Tu Santa se llama <b>{{.SantaAlias}}</b>. Él sabe quién eres, tú no sabes quién es.</p>
+    {{template "thread" (thread .FromSanta false)}}
+    <form method="post" action="/me/msg" class="send">
+      <input type="hidden" name="to" value="santa">
+      <input name="body" required maxlength="500" placeholder="Pregúntale algo a tu Santa">
+      <button class="btn">Enviar</button>
+    </form>
+  </section>
+  {{end}}
+{{else}}
+  <section class="card center waiting">
+    <div class="box closed" aria-hidden="true"><span class="lid"></span><span class="body"></span></div>
+    <p>El sorteo aún no empieza. ¡Mientras, deja tus pistas!</p>
+  </section>
+{{end}}
+
+<section class="card">
+  <h2>Mis pistas para mi Santa</h2>
+  <form method="post" action="/me/wishes" class="stack">
+    <label>Me encanta... <textarea name="love" maxlength="300" rows="2" placeholder="Café, plantas, el color verde">{{.User.WishLove}}</textarea></label>
+    <label>Mi talla / medidas <input name="size" maxlength="300" value="{{.User.WishSize}}" placeholder="M, zapato 38"></label>
+    <label>Por favor no me regales... <input name="avoid" maxlength="300" value="{{.User.WishAvoid}}" placeholder="Chocolate amargo"></label>
+    <button class="btn">Guardar pistas</button>
+  </form>
+</section>
+{{end}}
+
+{{define "thread"}}
+<ul class="thread">
+  {{range .Msgs}}
+    <li class="{{if eq .FromSanta $.Mine}}mine{{else}}theirs{{end}}">{{.Body}}<time>{{.At}}</time></li>
+  {{else}}
+    <li class="empty">Todavía no hay mensajes.</li>
+  {{end}}
+</ul>
+{{end}}

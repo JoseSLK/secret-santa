@@ -1,0 +1,59 @@
+{{define "content"}}
+<section class="card">
+  <p class="eyebrow">Mega usuario</p>
+  <h1>Tiendas</h1>
+  <form method="post" action="/mega/stores" class="row">
+    <label>Nueva tienda <input name="name" required maxlength="80" placeholder="Mall Centro"></label>
+    <button class="btn">Crear</button>
+  </form>
+</section>
+
+{{range .Stores}}
+<section class="card">
+  <div class="spread">
+    <h2>{{.Name}}</h2>
+    <span class="invite small">{{.Code}}</span>
+  </div>
+  <ul class="chips">
+    <li>{{.Count}} participantes</li>
+    <li>{{if .Drawn}}Sorteado · {{.Ready}}/{{.Count}} regalos listos{{else}}Inscripciones abiertas{{end}}</li>
+    {{with .ExchangeDate}}<li>Intercambio: {{.}}</li>{{end}}
+  </ul>
+
+  {{if .AdminUsername}}
+    <p>Admin: <b>{{.AdminName}}</b> <small class="muted">@{{.AdminUsername}}</small></p>
+    <details>
+      <summary>Resetear contraseña del admin</summary>
+      <form method="post" action="/mega/stores/{{.ID}}/password" class="row">
+        <label>Nueva contraseña <input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
+        <button class="btn">Cambiar</button>
+      </form>
+    </details>
+  {{else}}
+    <p class="flash warn">Esta tienda aún no tiene administrador.</p>
+  {{end}}
+
+  <details {{if not .AdminUsername}}open{{end}}>
+    <summary>{{if .AdminUsername}}Reemplazar administrador{{else}}Crear administrador{{end}}</summary>
+    <form method="post" action="/mega/stores/{{.ID}}/admin" class="stack">
+      <label>Nombre <input name="name" required maxlength="60"></label>
+      <label>Usuario <input name="username" required pattern="[a-zA-Z0-9._\-]{3,30}" autocomplete="off"></label>
+      <label>Contraseña inicial <input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
+      {{if .AdminUsername}}<p class="muted">El admin actual seguirá jugando como participante.</p>{{end}}
+      <button class="btn">Guardar</button>
+    </form>
+  </details>
+
+  <details>
+    <summary>Más opciones</summary>
+    <form method="post" action="/mega/stores/{{.ID}}/code"><button class="btn ghost">Generar nuevo código</button></form>
+    <form method="post" action="/mega/stores/{{.ID}}/delete" class="danger-zone">
+      <label class="check"><input type="checkbox" name="confirm" value="1" required> Sí, eliminar la tienda y todos sus participantes</label>
+      <button class="btn danger">Eliminar tienda</button>
+    </form>
+  </details>
+</section>
+{{else}}
+<section class="card center"><p class="muted">Todavía no hay tiendas. Crea la primera.</p></section>
+{{end}}
+{{end}}

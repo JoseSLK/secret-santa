@@ -1,0 +1,13 @@
+{{define "content"}}
+<section class="card narrow">
+  <h1>Únete al juego</h1>
+  <form method="post" action="/register" class="stack">
+    <label>Código de tu tienda <input name="code" value="{{.Code}}" required placeholder="NIEVE-1234" autocapitalize="characters" class="code"></label>
+    <label>Tu nombre <input name="name" value="{{.Name}}" required maxlength="60" placeholder="Como te conocen en la tienda"></label>
+    <label>Usuario <input name="username" value="{{.Username}}" required pattern="[a-zA-Z0-9._\-]{3,30}" autocomplete="username"></label>
+    <label>Contraseña <input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+    <button class="btn">Inscribirme</button>
+  </form>
+  <p class="muted">¿Ya tienes cuenta? <a href="/login">Entra</a>.</p>
+</section>
+{{end}}

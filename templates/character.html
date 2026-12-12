@@ -1,0 +1,43 @@
+{{define "content"}}
+<section class="card hero-char">
+  <img class="avatar xl" src="/a/{{.Avatar}}.svg" alt="Tu personaje" width="160" height="160">
+  <div>
+    <p class="eyebrow">Mi personaje</p>
+    <h1>{{.User.Name}}</h1>
+    <p class="power">Superpoder: <b>{{.User.PowerLabel}}</b></p>
+    <form method="post" action="/personaje/random"><button class="btn ghost">¡Sorpréndeme!</button></form>
+  </div>
+</section>
+
+<form method="post" action="/personaje" class="char-form">
+  {{range .Pickers}}
+  <fieldset class="card picker">
+    <legend>{{.Label}}</legend>
+    <div class="choices">
+      {{$f := .Field}}
+      {{range .Choices}}
+      <label class="choice">
+        <input type="radio" name="{{$f}}" value="{{.Key}}" {{if .Selected}}checked{{end}}>
+        <img src="/a/{{.Code}}.svg" alt="" width="72" height="72" loading="lazy">
+        <span>{{.Label}}</span>
+      </label>
+      {{end}}
+    </div>
+  </fieldset>
+  {{end}}
+
+  <fieldset class="card picker">
+    <legend>Superpoder navideño</legend>
+    <div class="powers">
+      {{range .Powers}}
+      <label class="pill"><input type="radio" name="power" value="{{.Key}}" {{if .Selected}}checked{{end}}><span>{{.Label}}</span></label>
+      {{end}}
+    </div>
+  </fieldset>
+
+  <div class="save-bar">
+    <span class="muted">Elige lo que quieras y guarda para ver tu personaje.</span>
+    <button class="btn">Guardar personaje</button>
+  </div>
+</form>
+{{end}}
