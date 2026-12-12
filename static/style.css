@@ -436,6 +436,9 @@ form + .muted, form + p { margin-top: 1.1rem; }
 .empty-snowman { width: min(32vw, 150px); }
 .empty-state h2 { max-width: 18ch; margin-inline: auto; }
 .empty-state .gifts-strip { margin-top: 1.5rem; }
+.not-found { padding-top: 2rem; }
+.not-found h1 { max-width: 14ch; margin-inline: auto; font-size: clamp(2.5rem, 8vw, 5rem); }
+.not-found p:not(.eyebrow) { max-width: 34rem; margin-inline: auto; }
 
 /* ============================================================
    10. Mi regalo: sorteo realizado, espera y revelación

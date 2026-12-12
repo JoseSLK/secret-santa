@@ -4,7 +4,8 @@ Web para organizar un amigo secreto / secret santa por tienda. Reglas del juego 
 Incluye personajes personalizables (SVG generado en el servidor) y el panel **Familia D'Lexus**.
 
 Monolito en **Go** (solo librería estándar + SQLite puro Go, sin CGO): un único binario con
-plantillas y CSS embebidos. Cero JavaScript, páginas de ~1-3 KB + 9 KB de CSS.
+plantillas, CSS, fuentes e imágenes embebidos. JavaScript opcional (`static/app.js`, mejora
+progresiva): todo funciona sin él. Guía visual en [docs/ui.md](docs/ui.md).
 
 ## Correr
 

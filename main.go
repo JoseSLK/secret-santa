@@ -85,7 +85,7 @@ func loadPages() map[string]*template.Template {
 		},
 	}
 	pages := map[string]*template.Template{}
-	for _, p := range []string{"login", "register", "me", "admin", "mega", "character", "family"} {
+	for _, p := range []string{"login", "register", "me", "admin", "mega", "character", "family", "notfound"} {
 		files := []string{"templates/layout.html", "templates/" + p + ".html"}
 		if p == "login" || p == "register" {
 			files = append(files, "templates/auth.html")
@@ -132,6 +132,7 @@ func (a *App) routes() http.Handler {
 	mux.HandleFunc("POST /mega/stores/{id}/password", a.require(a.megaResetAdminPassword, "mega"))
 	mux.HandleFunc("POST /mega/stores/{id}/code", a.require(a.megaNewCode, "mega"))
 	mux.HandleFunc("POST /mega/stores/{id}/delete", a.require(a.megaDeleteStore, "mega"))
+	mux.HandleFunc("/", a.notFound)
 	return mux
 }
 

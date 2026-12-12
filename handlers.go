@@ -61,6 +61,13 @@ func (a *App) render(w http.ResponseWriter, r *http.Request, page string, data m
 	}
 }
 
+// notFound renders the styled 404 page for any unknown route.
+func (a *App) notFound(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(http.StatusNotFound)
+	a.render(w, r, "notfound", nil)
+}
+
 func redirect(w http.ResponseWriter, r *http.Request, path, msg string) {
 	if msg != "" {
 		path += "?m=" + msg
@@ -522,7 +529,7 @@ func (a *App) megaSetAdmin(w http.ResponseWriter, r *http.Request) {
 	}
 	store, err := getStore(a.db, sid)
 	if isNoRows(err) {
-		http.NotFound(w, r)
+		a.notFound(w, r)
 		return
 	} else if err != nil {
 		serverError(w, err)
