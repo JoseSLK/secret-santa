@@ -46,7 +46,11 @@
 
   <details>
     <summary>Más opciones</summary>
-    <form method="post" action="/mega/stores/{{.ID}}/code"><button class="btn ghost">Generar nuevo código</button></form>
+    <form method="post" action="/mega/stores/{{.ID}}/code" class="row">
+      <label>Código propio <input name="code" pattern="[A-Za-z0-9][A-Za-z0-9\-]{2,23}" maxlength="24" placeholder="SOGAMOSO" autocomplete="off"></label>
+      <button class="btn ghost">Cambiar código</button>
+      <small class="muted">Vacío genera uno al azar.</small>
+    </form>
     <form method="post" action="/mega/stores/{{.ID}}/delete" class="danger-zone">
       <label class="check"><input type="checkbox" name="confirm" value="1" required> Sí, eliminar la tienda y todos sus participantes</label>
       <button class="btn danger">Eliminar tienda</button>

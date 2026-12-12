@@ -31,6 +31,7 @@ var flashes = map[string]string{
 	"admin":      "Administrador listo.",
 	"password":   "Contraseña actualizada.",
 	"code":       "Nuevo código generado.",
+	"codetaken":  "Ese código ya está en uso.",
 	"deleted":    "Tienda eliminada.",
 	"invalid":    "Revisa los datos del formulario.",
 	"taken":      "Ese usuario ya existe.",
@@ -608,7 +609,26 @@ func (a *App) megaResetAdminPassword(w http.ResponseWriter, r *http.Request) {
 	redirect(w, r, "/mega", "password")
 }
 
+var storeCodeRe = regexp.MustCompile(`^[A-Z0-9][A-Z0-9-]{2,23}$`)
+
 func (a *App) megaNewCode(w http.ResponseWriter, r *http.Request) {
+	custom := strings.ToUpper(strings.TrimSpace(r.PostFormValue("code")))
+	if custom != "" {
+		if !storeCodeRe.MatchString(custom) {
+			redirect(w, r, "/mega", "invalid")
+			return
+		}
+		if _, err := a.db.Exec(`UPDATE stores SET code = ? WHERE id = ?`, custom, storeID(r)); err != nil {
+			if strings.Contains(err.Error(), "UNIQUE") {
+				redirect(w, r, "/mega", "codetaken")
+				return
+			}
+			serverError(w, err)
+			return
+		}
+		redirect(w, r, "/mega", "code")
+		return
+	}
 	for range 10 {
 		_, err := a.db.Exec(`UPDATE stores SET code = ? WHERE id = ?`, newStoreCode(), storeID(r))
 		if err == nil {
