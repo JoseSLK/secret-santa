@@ -43,7 +43,7 @@ func main() {
 	}
 	go app.cleanSessions()
 
-	addr := env("ADDR", ":8080")
+	addr := env("ADDR", ":"+env("PORT", "8080"))
 	srv := &http.Server{
 		Addr:              addr,
 		Handler:           securityHeaders(sameOrigin(app.routes())),
