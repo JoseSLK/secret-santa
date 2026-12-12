@@ -397,7 +397,82 @@ form + .muted, form + p { margin-top: 1.1rem; }
 .splash.is-done { display: none; }
 
 /* ============================================================
-   9. Movimiento reducido: sin balanceo, parpadeo, nieve, zoom ni trineo.
+   9. Familia D'Lexus (home con sesión)
+   ============================================================ */
+.family-head { position: relative; margin: .5rem 0 2rem; padding: 2rem 1.5rem 1.75rem; background: var(--red); color: var(--paper); clip-path: var(--edge-block); }
+.family-head h1 { color: var(--paper); font-size: clamp(2.75rem, 8vw, 5.5rem); margin-bottom: .75rem; }
+.family-head .eyebrow { color: var(--paper); }
+.family-head .lead { max-width: 36rem; font-size: 1.05rem; }
+.filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.filters a { display: inline-flex; align-items: center; gap: .45rem; padding: .4rem .75rem; border: 2px solid var(--paper); border-radius: var(--radius-sm); color: var(--paper); font-weight: 700; font-size: .9rem; text-decoration: none; }
+.filters a:hover { background: var(--red-dark); color: var(--paper); }
+.filters a[aria-current="page"] { background: var(--paper); color: var(--red-dark); }
+.filters .count { font: 400 .7rem var(--font-display); padding: .1rem .35rem; border-radius: 3px; background: var(--glow); color: var(--ink); }
+
+.family { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.member {
+  position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: 1.1rem .75rem 1rem; text-align: center;
+  background: var(--paper-light); border: 2px solid var(--navy); border-radius: var(--radius); box-shadow: var(--shadow);
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease);
+}
+.member:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--navy); }
+.member .avatar { width: 100%; max-width: 104px; height: auto; aspect-ratio: 1; margin-bottom: .5rem; border: 2px solid var(--navy); }
+.member b, .member small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.member b { font-size: 1rem; }
+.member small { font-size: .78rem; color: var(--ink-soft); }
+.member-power { margin: .35rem 0 0; font: 600 1.15rem/1.05 var(--font-hand); color: var(--navy); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-height: 2.1em; }
+.member-sticker { position: absolute; top: -.6rem; right: -.4rem; z-index: 1; transform: rotate(4deg); }
+.member.me { background: var(--paper); border-color: var(--red); box-shadow: 4px 4px 0 var(--red); }
+.member-edit { margin-top: .5rem; font-size: .8rem; font-weight: 700; }
+.gifts-strip { margin: 2.5rem auto 0; max-width: 760px; }
+@media (min-width: 560px) { .family { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 820px) { .family { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; } .family-head { padding: 2.5rem 2.5rem 2.25rem; } }
+@media (min-width: 1024px) { .family { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 1rem 0 0; }
+.empty-figures { display: flex; align-items: flex-end; justify-content: center; gap: 1rem; margin-bottom: 1.25rem; }
+.empty-cat { width: min(40vw, 180px); }
+.empty-snowman { width: min(32vw, 150px); }
+.empty-state h2 { max-width: 18ch; margin-inline: auto; }
+.empty-state .gifts-strip { margin-top: 1.5rem; }
+
+/* ============================================================
+   10. Mi regalo: sorteo realizado, espera y revelación
+   ============================================================ */
+.page-me h1 { font-size: clamp(2.25rem, 7vw, 3.5rem); margin: .25rem 0; }
+.page-admin h1, .page-mega h1 { font-size: clamp(2.25rem, 7vw, 4rem); }
+.drawn-banner, .waiting { display: flex; align-items: center; gap: 1.25rem; }
+.drawn-banner h2, .waiting h2 { margin-bottom: .35rem; }
+.drawn-banner p, .waiting p { margin: 0; }
+.drawn-cat { flex: none; width: 96px; }
+.waiting-snowman { flex: none; width: 84px; }
+.waiting { background: var(--paper); }
+
+.gift { padding: 0; overflow: hidden; background: var(--sky); }
+.gift > summary { list-style: none; display: block; margin: 0; padding: 2rem 1.25rem 1.5rem; text-align: center; color: var(--ink); cursor: pointer; }
+.gift > summary::-webkit-details-marker { display: none; }
+.gift-pile { max-width: 640px; margin: 0 auto; transform-origin: 50% 70%; animation: wiggle 2.6s ease-in-out infinite; }
+.gift .hint { display: inline-block; margin-top: 1rem; padding: .55rem 1rem; border: 2px solid var(--navy); border-radius: var(--radius); background: var(--red); color: var(--paper); font: 400 .95rem var(--font-display); text-transform: uppercase; box-shadow: var(--shadow); }
+.gift > summary:hover .hint { background: var(--red-dark); }
+.gift[open] > summary { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.gift[open] .hint { opacity: 0; }
+.gift[open] .gift-pile { animation: gift-open 600ms ease-out forwards; }
+.reveal { position: relative; z-index: 1; padding: 2rem 1.25rem 1.5rem; text-align: center; }
+.gift[open] .reveal { animation: reveal-in 500ms ease-out 250ms both; }
+.reveal .eyebrow { color: var(--navy); font-size: 1.6rem; }
+.reveal .avatar.xl { background: var(--paper-light); }
+.name { margin: 0 0 1rem; font-size: clamp(3rem, 12vw, 6.5rem); color: var(--red); overflow-wrap: anywhere; }
+.wishes { display: grid; gap: .25rem; max-width: 34rem; margin: 0 auto 1rem; padding: 1rem 1.25rem; text-align: left; background: var(--paper-light); border: 2px solid var(--navy); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.wishes dt { font: 400 .78rem var(--font-display); text-transform: uppercase; color: var(--pine); }
+.wishes dd { margin: 0 0 .6rem; }
+.reveal .muted { color: var(--ink); }
+@keyframes wiggle { 0%, 82%, 100% { transform: rotate(0); } 86% { transform: rotate(-1.5deg); } 90% { transform: rotate(1.5deg); } 94% { transform: rotate(-.8deg); } }
+@keyframes gift-open { to { transform: scale(1.35); opacity: 0; } }
+@keyframes reveal-in { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+
+/* ============================================================
+   11. Movimiento reducido: sin balanceo, parpadeo, nieve, zoom ni trineo.
    (Al final del archivo para ganar a las reglas anteriores.)
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
@@ -406,6 +481,7 @@ form + .muted, form + p { margin-top: 1.1rem; }
   .cat-closed { opacity: 0 !important; }
   .auth.is-leaving .cat, .auth.is-leaving .celebrate { transform: none; }
   .auth.is-leaving .cat-sled { opacity: 0; }
+  .gift[open] .gift-pile { opacity: 0; }
   .curtain { transition: opacity 200ms ease-out !important; transition-delay: 0s !important; }
 }
 @media (prefers-reduced-data: reduce) { .snow { display: none; } }

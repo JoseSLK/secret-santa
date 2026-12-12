@@ -1,6 +1,9 @@
 {{define "content"}}
 <section class="card">
-  <p class="eyebrow">{{.Store.Name}}</p>
+  <div class="spread">
+    <p class="eyebrow">{{.Store.Name}}</p>
+    {{if .Store.Drawn}}{{if and .Store.ExchangeDate (lt .Days 0)}}<span class="sticker navy">Intercambio hecho</span>{{else}}<span class="sticker pine">Sorteado</span>{{end}}{{else}}<span class="sticker glow">Por sortear</span>{{end}}
+  </div>
   <div class="spread">
     <h1>Hola, {{.User.Name}}</h1>
     <a href="/personaje" title="Editar mi personaje"><img class="avatar" src="/a/{{.User.Avatar}}.svg" alt="Mi personaje" width="64" height="64"></a>
@@ -15,15 +18,22 @@
 </section>
 
 {{if .Store.Drawn}}
+  <section class="card drawn-banner">
+    {{picture "gato-con-chispita-bufanda" "drawn-cat" "120px" "eager"}}
+    <div>
+      <h2>¡Santa ya pasó por aquí!</h2>
+      <p>Nadie sabe quién le regala a quién. Destapa tu regalo para ver a quién te tocó.</p>
+    </div>
+  </section>
   {{with .Receiver}}
   <details class="card gift">
     <summary>
-      <div class="box" aria-hidden="true"><span class="lid"></span><span class="body"></span></div>
+      {{picture "Regalos" "gift-pile" "(min-width: 760px) 700px, 100vw" "eager"}}
       <span class="hint">Toca para destapar tu regalo</span>
     </summary>
     <div class="reveal">
-      <p class="eyebrow">Le regalas a...</p>
-      <img class="avatar xl" src="/a/{{.Avatar}}.svg" alt="" width="140" height="140">
+      <p class="eyebrow">Le regalas a…</p>
+      <img class="avatar xl" src="/a/{{.Avatar}}.svg" alt="" width="160" height="160">
       <h2 class="name">{{.Name}}</h2>
       {{with .PowerLabel}}<p class="power">Superpoder: <b>{{.}}</b></p>{{end}}
       <dl class="wishes">
@@ -73,9 +83,12 @@
   </section>
   {{end}}
 {{else}}
-  <section class="card center waiting">
-    <div class="box closed" aria-hidden="true"><span class="lid"></span><span class="body"></span></div>
-    <p>El sorteo aún no empieza. ¡Mientras, deja tus pistas!</p>
+  <section class="card waiting">
+    {{picture "muneco-nieve-bufanda" "waiting-snowman" "110px" "eager"}}
+    <div>
+      <h2>Por sortear</h2>
+      <p>El sorteo aún no empieza. ¡Mientras, deja tus pistas!</p>
+    </div>
   </section>
 {{end}}
 

@@ -1,25 +1,43 @@
 {{define "content"}}
-<section class="card family-head">
-  <p class="eyebrow">{{.Total}} integrantes · {{len .Stores}} tiendas</p>
+<section class="family-head">
+  <p class="eyebrow">{{.Total}} integrantes · {{len .Stores}} {{if eq (len .Stores) 1}}tienda{{else}}tiendas{{end}}</p>
   <h1>Familia D'Lexus</h1>
-  <p class="muted">Todos los que juegan este año. ¿Quién será tu Santa?</p>
-  <nav class="filters">
-    <a href="/" class="{{if eq .Selected 0}}on{{end}}">Todas</a>
-    {{range .Stores}}<a href="/?tienda={{.ID}}" class="{{if eq .ID $.Selected}}on{{end}}">{{.Name}} <small>{{.Count}}</small></a>{{end}}
+  <p class="lead">Todos los que juegan este año. ¿Quién será tu Santa?</p>
+  {{if .Stores}}
+  <nav class="filters" aria-label="Filtrar por tienda">
+    <a href="/"{{if eq .Selected 0}} aria-current="page"{{end}}>Todas <span class="count">{{.Total}}</span></a>
+    {{range .Stores}}<a href="/?tienda={{.ID}}"{{if eq .ID $.Selected}} aria-current="page"{{end}}>{{.Name}} <span class="count">{{.Count}}</span></a>{{end}}
   </nav>
+  {{end}}
 </section>
 
+{{if .Members}}
 <ul class="family">
   {{range .Members}}
   <li class="member{{if eq .ID $.User.ID}} me{{end}}">
+    {{if eq .ID $.User.ID}}<span class="sticker glow member-sticker">¡Eres tú!</span>{{else if .Admin}}<span class="sticker navy member-sticker">Admin</span>{{end}}
     <img class="avatar" src="/a/{{.Avatar}}.svg" alt="" width="96" height="96" loading="lazy">
     <b>{{.Name}}</b>
-    <small class="muted">{{.Store}}{{if .Admin}} · admin{{end}}</small>
-    <p title="{{.Power}}">{{.Power}}</p>
-    {{if eq .ID $.User.ID}}<a class="tag ok" href="/personaje">¡Eres tú! Editar</a>{{end}}
+    <small>{{.Store}}</small>
+    <p class="member-power" title="{{.Power}}">{{.Power}}</p>
+    {{if eq .ID $.User.ID}}<a class="member-edit" href="/personaje">Editar mi personaje</a>{{end}}
   </li>
-  {{else}}
-  <li class="card center muted">Todavía no hay integrantes.</li>
   {{end}}
 </ul>
+{{picture "Regalos" "gifts-strip" "(min-width: 1040px) 1000px, 100vw" "lazy"}}
+{{else}}
+<section class="empty-state">
+  <div class="empty-figures">
+    {{picture "gato-con-chispita-bufanda" "empty-cat" "180px" "lazy"}}
+    {{picture "muneco-nieve-bufanda" "empty-snowman" "150px" "lazy"}}
+  </div>
+  <h2>Santa aún no ha pasado por aquí</h2>
+  <p>{{if .Selected}}Esta tienda todavía no tiene integrantes.{{else}}Todavía no hay integrantes en la familia.{{end}}</p>
+  <div class="actions">
+    {{if eq .User.Role "mega"}}<a class="btn" href="/mega">Crear una tienda</a>{{end}}
+    {{if .Selected}}<a class="btn outline" href="/">Ver toda la familia</a>{{end}}
+  </div>
+  {{picture "Regalos" "gifts-strip" "(min-width: 1040px) 1000px, 100vw" "lazy"}}
+</section>
+{{end}}
 {{end}}
