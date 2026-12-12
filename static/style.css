@@ -214,7 +214,9 @@ a.sticker:hover, a.tag:hover { color: inherit; transform: rotate(0); }
 }
 .logo { display: inline-flex; align-items: center; gap: .5rem; font: 400 1.25rem/1 var(--font-display); text-transform: uppercase; letter-spacing: -.01em; color: var(--red); text-decoration: none; }
 .logo:hover { color: var(--red-dark); }
-.logo img { width: 30px; height: 30px; }
+/* Logo DLXUS: letras blancas, por eso va sobre una placa navy (sobre crema no se leerían). */
+.logo-badge { display: inline-flex; padding: 4px 6px; background: var(--navy); border-radius: var(--radius-sm); box-shadow: 2px 2px 0 var(--ink); }
+.logo-mark { width: 72px; }
 .site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.1rem; }
 .site-nav a { font-weight: 700; text-decoration: none; color: var(--ink); }
 .site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--red); text-decoration: underline; text-decoration-thickness: 3px; }

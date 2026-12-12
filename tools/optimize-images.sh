@@ -23,7 +23,7 @@ gen() {
     if [ "$w" = "${widths%% *}" ]; then
       case $fb in
         jpg) magick "$tmp" -quality 78 -interlace Plane "$base.jpg" ;;
-        png) magick "$tmp" -colors 255 -define png:compression-level=9 "$base.png" ;;
+        png) magick "$tmp" -colors 255 -define png:compression-level=9 -define png:exclude-chunks=date,time "$base.png" ;;
       esac
     fi
     rm -f "$tmp"
@@ -39,3 +39,4 @@ gen arbol-con-nieve           1241x1394+709+58 "360 720"  png
 gen Regalos                   2569x639+43+462  "800 1600" png
 gen trineo                    1276x873+717+338 "400 800"  png
 gen montana-fondo             -                "704 1408" jpg
+gen logo                      1965x813+41+617  "80 160"   png

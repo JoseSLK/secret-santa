@@ -37,6 +37,7 @@ var images = map[string]imgSpec{
 	"Regalos":                   {[]int{800, 1600}, "png", 800, 199},
 	"trineo":                    {[]int{400, 800}, "png", 400, 274},
 	"montana-fondo":             {[]int{704, 1408}, "jpg", 704, 1408},
+	"logo":                      {[]int{80, 160}, "png", 80, 33},
 }
 
 // pictureFunc renders a decorative <picture> (avif, webp, fallback) for an image
