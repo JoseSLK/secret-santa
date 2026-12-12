@@ -1,4 +1,4 @@
-# UI de Santa Secreto
+# UI de Amigo Secreto
 
 Afiche navideño impreso a mano: papel crema con grano, bloques planos, bordes de
 pintura (clip-path), sombras duras navy solo en botones y tarjetas. Sin

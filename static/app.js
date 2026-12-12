@@ -1,4 +1,4 @@
-// Santa Secreto: mejoras progresivas. Todo funciona sin este archivo;
+// Amigo Secreto: mejoras progresivas. Todo funciona sin este archivo;
 // aquí solo se añade lo que CSS no puede hacer. Sin librerías ni eval.
 (function () {
   "use strict";

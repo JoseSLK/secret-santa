@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F3EAD6">
-<title>Santa Secreto</title>
+<title>Amigo Secreto</title>
 <link rel="preload" href="/static/fonts/archivo-black-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{asset "style.css"}}">
@@ -16,7 +16,7 @@
 {{template "content" .}}
 {{else}}
 <header class="site-header">
-  <a class="logo" href="/">{{picture "logo" "logo-mark" "80px" "eager"}}Santa Secreto</a>
+  <a class="logo" href="/">{{picture "logo" "logo-mark" "80px" "eager"}}Amigo Secreto</a>
   {{with .User}}
   <nav class="site-nav" aria-label="Principal">
     {{if ne .Role "mega"}}<a href="/me"{{if eq $.Page "me"}} aria-current="page"{{end}}>Mi regalo</a>{{end}}

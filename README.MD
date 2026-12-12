@@ -1,4 +1,4 @@
-# Santa Secreto
+# Amigo Secreto
 
 Web para organizar un amigo secreto / secret santa por tienda. Reglas del juego en [DINAMICA.md](DINAMICA.md).
 Incluye personajes personalizables (SVG generado en el servidor) y el panel **Familia D'Lexus**.
