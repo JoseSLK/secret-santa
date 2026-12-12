@@ -45,7 +45,8 @@ CREATE TABLE IF NOT EXISTS assignments (
 	giver_id    INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
 	receiver_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
 	store_id    INTEGER NOT NULL REFERENCES stores(id) ON DELETE CASCADE,
-	alias       TEXT NOT NULL
+	alias       TEXT NOT NULL,
+	revealed    INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS messages (
@@ -74,16 +75,20 @@ func openDB(path string) (*sql.DB, error) {
 	return db, nil
 }
 
-// migrate upgrades databases created before characters existed and gives
-// every participant without a character a random one.
+// migrate upgrades databases created before characters (and the revealed
+// gift flag) existed and gives every participant without a character a random one.
 func migrate(db *sql.DB) error {
-	for _, col := range []string{"avatar", "power"} {
+	for _, c := range []struct{ table, col, def string }{
+		{"users", "avatar", `TEXT NOT NULL DEFAULT ''`},
+		{"users", "power", `TEXT NOT NULL DEFAULT ''`},
+		{"assignments", "revealed", `INTEGER NOT NULL DEFAULT 0`},
+	} {
 		var n int
-		if err := db.QueryRow(`SELECT count(*) FROM pragma_table_info('users') WHERE name = ?`, col).Scan(&n); err != nil {
+		if err := db.QueryRow(`SELECT count(*) FROM pragma_table_info(?) WHERE name = ?`, c.table, c.col).Scan(&n); err != nil {
 			return err
 		}
 		if n == 0 {
-			if _, err := db.Exec(`ALTER TABLE users ADD COLUMN ` + col + ` TEXT NOT NULL DEFAULT ''`); err != nil {
+			if _, err := db.Exec(`ALTER TABLE ` + c.table + ` ADD COLUMN ` + c.col + ` ` + c.def); err != nil {
 				return err
 			}
 		}

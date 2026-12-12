@@ -214,8 +214,6 @@ a.sticker:hover, a.tag:hover { color: inherit; transform: rotate(0); }
 }
 .logo { display: inline-flex; align-items: center; gap: .5rem; font: 400 1.25rem/1 var(--font-display); text-transform: uppercase; letter-spacing: -.01em; color: var(--red); text-decoration: none; }
 .logo:hover { color: var(--red-dark); }
-/* Logo DLXUS: letras blancas, por eso va sobre una placa navy (sobre crema no se leerían). */
-.logo-badge { display: inline-flex; padding: 4px 6px; background: var(--navy); border-radius: var(--radius-sm); box-shadow: 2px 2px 0 var(--ink); }
 .logo-mark { width: 72px; }
 .site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.1rem; }
 .site-nav a { font-weight: 700; text-decoration: none; color: var(--ink); }
@@ -457,16 +455,20 @@ form + .muted, form + p { margin-top: 1.1rem; }
 .waiting { background: var(--paper); }
 
 .gift { padding: 0; overflow: hidden; background: var(--sky); }
-.gift > summary { list-style: none; display: block; margin: 0; padding: 2rem 1.25rem 1.5rem; text-align: center; color: var(--ink); cursor: pointer; }
-.gift > summary::-webkit-details-marker { display: none; }
+.gift-cover { margin: 0; }
+.gift-button { display: block; width: 100%; padding: 2rem 1.25rem 1.5rem; border: 0; background: none; font: inherit; color: var(--ink); text-align: center; cursor: pointer; }
 .gift-pile { max-width: 640px; margin: 0 auto; transform-origin: 50% 70%; animation: wiggle 2.6s ease-in-out infinite; }
 .gift .hint { display: inline-block; margin-top: 1rem; padding: .55rem 1rem; border: 2px solid var(--navy); border-radius: var(--radius); background: var(--red); color: var(--paper); font: 400 .95rem var(--font-display); text-transform: uppercase; box-shadow: var(--shadow); }
-.gift > summary:hover .hint { background: var(--red-dark); }
-.gift[open] > summary { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.gift[open] .hint { opacity: 0; }
-.gift[open] .gift-pile { animation: gift-open 600ms ease-out forwards; }
+.gift-button:hover .hint { background: var(--red-dark); }
+.gift-button:focus-visible { outline: 3px solid var(--glow); outline-offset: -3px; }
+.gift-button[disabled] { cursor: progress; }
+/* app.js añade .is-opening: el regalo se abre (escala + fade) y aparece la revelación. */
+.gift.is-opening .hint { opacity: 0; transition: opacity .15s; }
+.gift.is-opening .gift-pile { animation: gift-open 600ms ease-out forwards; }
 .reveal { position: relative; z-index: 1; padding: 2rem 1.25rem 1.5rem; text-align: center; }
-.gift[open] .reveal { animation: reveal-in 500ms ease-out 250ms both; }
+.reveal[hidden] { display: none; }
+.reveal .name:focus { outline: none; }
+.gift.just-opened .reveal, .gift.is-opening .reveal { animation: reveal-in 500ms ease-out both; }
 .reveal .eyebrow { color: var(--navy); font-size: 1.6rem; }
 .reveal .avatar.xl { background: var(--paper-light); }
 .name { margin: 0 0 1rem; font-size: clamp(3rem, 12vw, 6.5rem); color: var(--red); overflow-wrap: anywhere; }
@@ -488,7 +490,6 @@ form + .muted, form + p { margin-top: 1.1rem; }
   .cat-closed { opacity: 0 !important; }
   .auth.is-leaving .cat, .auth.is-leaving .celebrate { transform: none; }
   .auth.is-leaving .cat-sled { opacity: 0; }
-  .gift[open] .gift-pile { opacity: 0; }
   .curtain { transition: opacity 200ms ease-out !important; transition-delay: 0s !important; }
 }
 @media (prefers-reduced-data: reduce) { .snow { display: none; } }

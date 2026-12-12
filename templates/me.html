@@ -26,15 +26,19 @@
     </div>
   </section>
   {{with .Receiver}}
-  <details class="card gift">
-    <summary>
-      {{picture "Regalos" "gift-pile" "(min-width: 760px) 700px, 100vw" "eager"}}
-      <span class="hint">Toca para destapar tu regalo</span>
-    </summary>
-    <div class="reveal">
+  <section class="card gift{{if $.Revealed}} is-open{{end}}{{if $.JustRevealed}} just-opened{{end}}" id="regalo">
+    {{if not $.Revealed}}
+    <form method="post" action="/me/reveal" class="gift-cover" data-reveal>
+      <button class="gift-button">
+        {{picture "Regalos" "gift-pile" "(min-width: 760px) 700px, 100vw" "eager"}}
+        <span class="hint">Toca para destapar tu regalo</span>
+      </button>
+    </form>
+    {{end}}
+    <div class="reveal"{{if not $.Revealed}} hidden{{end}}>
       <p class="eyebrow">Le regalas a…</p>
       <img class="avatar xl" src="/a/{{.Avatar}}.svg" alt="" width="160" height="160">
-      <h2 class="name">{{.Name}}</h2>
+      <h2 class="name" tabindex="-1">{{.Name}}</h2>
       {{with .PowerLabel}}<p class="power">Superpoder: <b>{{.}}</b></p>{{end}}
       <dl class="wishes">
         <dt>Le encanta</dt><dd>{{or .WishLove "Aún no deja pistas. ¡Pregúntale por el buzón!"}}</dd>
@@ -43,7 +47,7 @@
       </dl>
       <p class="muted">Tu nombre secreto es <b>{{$.Alias}}</b>. Así te verá en el buzón.</p>
     </div>
-  </details>
+  </section>
 
   <section class="card">
     <h2>Buzón con {{.Name}}</h2>

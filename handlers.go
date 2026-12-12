@@ -277,7 +277,8 @@ func (a *App) mePage(w http.ResponseWriter, r *http.Request) {
 	if store.Drawn {
 		var receiverID int64
 		var alias string
-		err := a.db.QueryRow(`SELECT receiver_id, alias FROM assignments WHERE giver_id = ?`, u.ID).Scan(&receiverID, &alias)
+		var revealed bool
+		err := a.db.QueryRow(`SELECT receiver_id, alias, revealed FROM assignments WHERE giver_id = ?`, u.ID).Scan(&receiverID, &alias, &revealed)
 		if err == nil {
 			receiver, err := getUser(a.db, receiverID)
 			if err != nil {
@@ -290,6 +291,7 @@ func (a *App) mePage(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			data["Receiver"], data["Alias"], data["ToReceiver"] = receiver, alias, toReceiver
+			data["Revealed"], data["JustRevealed"] = revealed, r.URL.Query().Get("m") == "revealed"
 		}
 		var santaID int64
 		var santaAlias string
@@ -303,6 +305,16 @@ func (a *App) mePage(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	a.render(w, r, "me", data)
+}
+
+// revealGift stores that the user uncovered their gift ("Toca para destapar")
+// so they don't have to tap it again on every login.
+func (a *App) revealGift(w http.ResponseWriter, r *http.Request) {
+	if err := markRevealed(a.db, userFrom(r).ID); err != nil {
+		serverError(w, err)
+		return
+	}
+	redirect(w, r, "/me", "revealed")
 }
 
 func (a *App) saveWishes(w http.ResponseWriter, r *http.Request) {

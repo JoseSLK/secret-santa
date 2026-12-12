@@ -112,6 +112,7 @@ func (a *App) routes() http.Handler {
 	mux.HandleFunc("POST /me/wishes", a.require(a.saveWishes, "admin", "player"))
 	mux.HandleFunc("POST /me/ready", a.require(a.toggleReady, "admin", "player"))
 	mux.HandleFunc("POST /me/msg", a.require(a.sendMessage, "admin", "player"))
+	mux.HandleFunc("POST /me/reveal", a.require(a.revealGift, "admin", "player"))
 
 	mux.HandleFunc("GET /personaje", a.require(a.characterPage, "admin", "player"))
 	mux.HandleFunc("POST /personaje", a.require(a.saveCharacter, "admin", "player"))

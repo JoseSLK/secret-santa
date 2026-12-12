@@ -13,6 +13,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     initSplash();
     initCustomPower();
+    initReveal();
     var auth = document.querySelector(".auth");
     if (!auth) return;
     initBlink(auth);
@@ -41,6 +42,30 @@
     if (!input || !radio) return;
     input.addEventListener("input", function () { if (input.value.trim()) radio.checked = true; });
     radio.addEventListener("change", function () { if (radio.checked) input.focus(); });
+  }
+
+  // ---------- Mi regalo: destapar sin recargar (la marca queda guardada en el servidor) ----------
+  function initReveal() {
+    var form = document.querySelector("form[data-reveal]");
+    if (!form) return;
+    var card = form.closest(".gift");
+    var reveal = card.querySelector(".reveal");
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      form.querySelector("button").disabled = true;
+      fetch(form.action, { method: "POST", credentials: "same-origin" })
+        .then(function (res) {
+          if (!res.ok) throw new Error(res.status);
+          card.classList.add("is-opening");
+          setTimeout(function () {
+            form.remove();
+            reveal.hidden = false;
+            card.classList.add("is-open");
+            reveal.querySelector(".name").focus({ preventScroll: true });
+          }, reduced.matches ? 0 : 550);
+        })
+        .catch(function () { form.submit(); }); // sin red/inesperado: envío clásico
+    });
   }
 
   // ---------- Parpadeo del gato: intervalo aleatorio de 3 a 5 s ----------

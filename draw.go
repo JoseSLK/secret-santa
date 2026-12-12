@@ -97,6 +97,13 @@ func runDraw(db *sql.DB, storeID int64) error {
 	return tx.Commit()
 }
 
+// markRevealed remembers that a giver already uncovered their gift, so the
+// reveal stays open on later visits. Reset/new draws start covered again.
+func markRevealed(db *sql.DB, giverID int64) error {
+	_, err := db.Exec(`UPDATE assignments SET revealed = 1 WHERE giver_id = ?`, giverID)
+	return err
+}
+
 // resetDraw removes assignments (and, via cascade, messages) and reopens registration.
 func resetDraw(db *sql.DB, storeID int64) error {
 	tx, err := db.Begin()
