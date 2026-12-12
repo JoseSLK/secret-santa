@@ -481,7 +481,46 @@ form + .muted, form + p { margin-top: 1.1rem; }
 @keyframes reveal-in { from { opacity: 0; transform: translateY(12px) scale(.97); } }
 
 /* ============================================================
-   11. Movimiento reducido: sin balanceo, parpadeo, nieve, zoom ni trineo.
+   11. Responsive (celular)
+   ============================================================ */
+@media (max-width: 640px) {
+  /* Header: logo arriba, nav como tira deslizable de una sola línea.
+     min-width:0 para que el nav se achique y desplace en vez de agrandar la página. */
+  .site-header { flex-direction: column; align-items: stretch; gap: .55rem; padding: .8rem 1rem; }
+  .logo-mark { width: 46px; }
+  .logo { min-width: 0; max-width: 100%; font-size: 1.05rem; }
+  .site-nav { max-width: 100%; flex-wrap: nowrap; gap: .9rem; overflow-x: auto; scrollbar-width: none; padding-bottom: .15rem; }
+  .site-nav::-webkit-scrollbar { display: none; }
+  .site-nav a, .site-nav .link { white-space: nowrap; font-size: .9rem; }
+  .me-chip span { max-width: 8rem; }
+
+  main { padding-inline: 1rem; }
+
+  /* Banner de sorteo: gato arriba y texto centrado debajo. */
+  .drawn-banner, .waiting { flex-direction: column; align-items: center; gap: .9rem; text-align: center; }
+
+  /* Buzón: input a todo lo ancho, botón debajo a la derecha. */
+  .send { flex-direction: column; }
+  .send .btn { align-self: flex-end; }
+
+  /* Lista del admin: las etiquetas quedan a la derecha al envolver. */
+  .people .right { margin-inline-start: auto; }
+
+  /* Personaje: celdas más grandes y legibles. */
+  .choices { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+  .choice { font-size: .8rem; }
+}
+
+@media (max-width: 420px) {
+  .family { gap: .75rem; }
+  .member { padding: .9rem .55rem .8rem; }
+  .member .avatar { max-width: 88px; }
+  .member-power { font-size: 1.05rem; }
+  .member-sticker { right: -.3rem; }
+}
+
+/* ============================================================
+   12. Movimiento reducido: sin balanceo, parpadeo, nieve, zoom ni trineo.
    (Al final del archivo para ganar a las reglas anteriores.)
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
