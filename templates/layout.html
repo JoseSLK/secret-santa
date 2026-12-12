@@ -16,7 +16,7 @@
 {{template "content" .}}
 {{else}}
 <header class="site-header">
-  <a class="logo" href="/"><span class="logo-badge">{{picture "logo" "logo-mark" "80px" "eager"}}</span>Santa Secreto</a>
+  <a class="logo" href="/">{{picture "logo" "logo-mark" "80px" "eager"}}Santa Secreto</a>
   {{with .User}}
   <nav class="site-nav" aria-label="Principal">
     {{if ne .Role "mega"}}<a href="/me"{{if eq $.Page "me"}} aria-current="page"{{end}}>Mi regalo</a>{{end}}
