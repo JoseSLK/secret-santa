@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: santa-secreto
+    runtime: go
+    plan: starter
+    region: virginia
+    buildCommand: go build -o santa .
+    startCommand: ./santa
+    envVars:
+      - key: DB_PATH
+        value: /var/data/santa.db
+      - key: SECURE_COOKIES
+        value: "1"
+      - key: MEGA_USER
+        sync: false
+      - key: MEGA_PASS
+        sync: false
+    disk:
+      name: santa-data
+      mountPath: /var/data
+      sizeGB: 1
