@@ -51,7 +51,7 @@ func main() {
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      10 * time.Second,
 	}
-	log.Printf("Amigo Secreto escuchando en %s", addr)
+	log.Printf("Santa Secreto escuchando en %s", addr)
 	log.Fatal(srv.ListenAndServe())
 }
 

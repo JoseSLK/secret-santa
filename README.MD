@@ -1,6 +1,6 @@
-# Amigo Secreto
+# Santa Secreto
 
-Web para organizar un amigo secreto / secret santa por tienda. Reglas del juego en [DINAMICA.md](DINAMICA.md).
+Web para organizar un santa secreto / secret santa por tienda. Reglas del juego en [DINAMICA.md](DINAMICA.md).
 Incluye personajes personalizables (SVG generado en el servidor) y el panel **Familia D'Lexus**.
 
 Monolito en **Go** (solo librería estándar + SQLite puro Go, sin CGO): un único binario con

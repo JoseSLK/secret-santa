@@ -1,4 +1,4 @@
-# Dinámica: Amigo Secreto de la Tienda
+# Dinámica: Santa Secreto de la Tienda
 
 Simple, anónima y con un poquito de magia.
 
