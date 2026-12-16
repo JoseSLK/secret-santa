@@ -504,6 +504,45 @@ func (a *App) adminRemove(w http.ResponseWriter, r *http.Request) {
 	redirect(w, r, "/admin", "removed")
 }
 
+// adminResetUserPassword lets the store admin recover a player's forgotten
+// password. Unlike removals it stays open after the draw — that is exactly
+// when people need it. Old sessions are dropped so only the new key works.
+func (a *App) adminResetUserPassword(w http.ResponseWriter, r *http.Request) {
+	u := userFrom(r)
+	password := r.PostFormValue("password")
+	if utf8.RuneCountInString(password) < minPasswordLen {
+		redirect(w, r, "/admin", "invalid")
+		return
+	}
+	hash, err := hashPassword(password)
+	if err != nil {
+		serverError(w, err)
+		return
+	}
+	id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	tx, err := a.db.Begin()
+	if err != nil {
+		serverError(w, err)
+		return
+	}
+	defer tx.Rollback()
+	res, err := tx.Exec(`UPDATE users SET pass_hash = ? WHERE id = ? AND store_id = ? AND role = 'player'`, hash, id, u.StoreID.Int64)
+	if err != nil {
+		serverError(w, err)
+		return
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		redirect(w, r, "/admin", "invalid")
+		return
+	}
+	tx.Exec(`DELETE FROM sessions WHERE user_id = ?`, id)
+	if err := tx.Commit(); err != nil {
+		serverError(w, err)
+		return
+	}
+	redirect(w, r, "/admin", "password")
+}
+
 // ---------- mega user ----------
 
 type StoreRow struct {

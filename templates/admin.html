@@ -56,6 +56,15 @@
         <form method="post" action="/admin/remove/{{.ID}}"><button class="link danger" title="Quitar">quitar</button></form>
         {{end}}
       </span>
+      {{if ne .Role "admin"}}
+      <details class="pass-reset">
+        <summary>restablecer clave</summary>
+        <form method="post" action="/admin/users/{{.ID}}/password" class="row">
+          <input type="password" name="password" minlength="4" required autocomplete="new-password" placeholder="Nueva clave para @{{.Username}}">
+          <button class="btn">Cambiar</button>
+        </form>
+      </details>
+      {{end}}
     </li>
     {{end}}
   </ul>

@@ -127,6 +127,7 @@ func (a *App) routes() http.Handler {
 	mux.HandleFunc("POST /admin/reset", a.require(a.adminReset, "admin"))
 	mux.HandleFunc("POST /admin/participate", a.require(a.adminParticipate, "admin"))
 	mux.HandleFunc("POST /admin/remove/{id}", a.require(a.adminRemove, "admin"))
+	mux.HandleFunc("POST /admin/users/{id}/password", a.require(a.adminResetUserPassword, "admin"))
 
 	mux.HandleFunc("GET /mega", a.require(a.megaPage, "mega"))
 	mux.HandleFunc("POST /mega/stores", a.require(a.megaCreateStore, "mega"))

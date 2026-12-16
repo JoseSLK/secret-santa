@@ -243,6 +243,11 @@ progress::-moz-progress-bar { background: var(--pine); }
 .people li:last-child { border-bottom: 0; }
 .people .who, .people .right { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; }
 .people form { margin: 0; }
+.pass-reset { flex-basis: 100%; }
+.pass-reset summary { display: inline-block; font-size: .8rem; font-weight: 700; color: var(--ink-soft); cursor: pointer; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .15em; }
+.pass-reset summary:hover { color: var(--red); }
+.pass-reset .row { margin-top: .4rem; gap: .5rem; }
+.pass-reset input { max-width: 14rem; }
 
 .avatar { display: block; border-radius: var(--radius); background: var(--paper-dark); }
 .avatar.xl { width: 160px; height: 160px; margin: 0 auto .9rem; border: 3px solid var(--navy); box-shadow: var(--shadow); }
